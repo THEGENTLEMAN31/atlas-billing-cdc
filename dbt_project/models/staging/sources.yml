@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Current-state CDC tables maintained by Spark MERGE INTO in Apache Iceberg."
+    database: "{{ env_var('DBT_SILVER_DATABASE', 'local') }}"
+    schema: "{{ env_var('DBT_SILVER_SCHEMA', 'silver') }}"
+    tables:
+      - name: plans
+      - name: customers
+      - name: subscriptions
+      - name: invoices
+      - name: payments
+      - name: quarantine_events

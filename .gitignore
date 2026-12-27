@@ -1,0 +1,47 @@
+# Secrets / local overrides
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# dbt
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+terraform/**/builds/
+terraform/**/lambda.zip
+
+# Evidence large artifacts (keep reports/metrics, not videos)
+docs/evidence/*.mp4
+docs/evidence/*.webm
+docs/evidence/*.png
+
+# Dagster local runtime storage (keep dagster.yaml tracked)
+orchestration/dagster_home/storage/
+orchestration/dagster_home/history/
+orchestration/dagster_home/schedules/
+orchestration/dagster_home/sqlite/
+orchestration/dagster_home/*.db
+orchestration/dagster_home/logs/
+dbt_project/.user.yml
+
+# Misc
+.DS_Store
+*.log
+/tmp/

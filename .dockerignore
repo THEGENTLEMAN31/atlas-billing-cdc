@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+.venv
+docs/evidence
+terraform
+**/.terraform
+**/*.tfstate*
+dbt_project/target
+dbt_project/logs
+.pytest_cache
+.ruff_cache

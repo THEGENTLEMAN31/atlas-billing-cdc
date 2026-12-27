@@ -1,0 +1,22 @@
+atlas_billing:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: spark
+      method: session
+      schema: gold
+      host: NA
+      threads: 1
+      server_side_parameters:
+        "spark.master": "local[2]"
+        "spark.driver.memory": "2g"
+        "spark.ui.enabled": "false"
+    aws:
+      type: athena
+      s3_staging_dir: "{{ env_var('DBT_ATHENA_STAGING_DIR', 's3://unset-athena-results/') }}"
+      s3_data_dir: "{{ env_var('DBT_ATHENA_DATA_DIR', 's3://unset-iceberg-warehouse/') }}"
+      region_name: "{{ env_var('AWS_REGION', 'eu-west-3') }}"
+      schema: "{{ env_var('DBT_ATHENA_SCHEMA', 'atlas_gold') }}"
+      database: "{{ env_var('DBT_ATHENA_DATABASE', 'awsdatacatalog') }}"
+      work_group: "{{ env_var('DBT_ATHENA_WORKGROUP', 'atlas-billing-wg') }}"
+      threads: 1

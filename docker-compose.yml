@@ -1,0 +1,296 @@
+# Atlas Billing CDC – local stack (PostgreSQL -> Debezium -> Kafka -> Spark -> Iceberg -> dbt -> Dagster)
+# Usage: make up   (or: docker compose up -d --build)
+
+x-aws-local-env: &spark-env
+  AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+  AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+  AWS_REGION: ${AWS_REGION}
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: atlas-postgres
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE}
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_replication_slots=8
+      - -c
+      - max_wal_senders=8
+      - -c
+      - max_connections=100
+      - -c
+      - listen_addresses=*
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./configs/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  kafka:
+    image: apache/kafka:3.8.1
+    container_name: atlas-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: TEyUQ1s0R6igVhArabvtrg
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    ports:
+      - "29092:29092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 15s
+
+  kafka-connect:
+    image: debezium/connect:2.7.3.Final
+    container_name: atlas-kafka-connect
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: atlas-connect-cluster
+      CONFIG_STORAGE_TOPIC: atlas_connect_configs
+      OFFSET_STORAGE_TOPIC: atlas_connect_offsets
+      STATUS_STORAGE_TOPIC: atlas_connect_statuses
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      LOG_LEVEL: INFO
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/connectors >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  minio:
+    image: bitnamilegacy/minio:2025.7.23-debian-12-r5
+    container_name: atlas-minio
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+      MINIO_DEFAULT_BUCKETS: ${LAKEHOUSE_BUCKET}
+      MINIO_BROWSER: "on"
+      MINIO_API_PORT_NUMBER: "9000"
+      MINIO_CONSOLE_PORT_NUMBER: "9001"
+    volumes:
+      - miniodata:/bitnami/minio/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  iceberg-rest:
+    image: tabulario/iceberg-rest:1.6.0
+    container_name: atlas-iceberg-rest
+    user: "0:0"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_REGION: ${AWS_REGION}
+      CATALOG_WAREHOUSE: ${ICEBERG_WAREHOUSE}
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://minio:9000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+      CATALOG_S3__ENDPOINT: http://minio:9000
+      CATALOG_S3__PATH__STYLE__ACCESS: "true"
+      CATALOG_URI: jdbc:sqlite:file:/data/iceberg_rest.db
+      CATALOG_CATALOG__IMPL: org.apache.iceberg.jdbc.JdbcCatalog
+      CATALOG_JDBC_USER: user
+      CATALOG_JDBC_PASSWORD: password
+      REST_PORT: 8181
+    volumes:
+      - icebergdata:/data
+    ports:
+      - "8181:8181"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8181'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  generator:
+    build:
+      context: .
+      dockerfile: docker/generator/Dockerfile
+    image: atlas-billing-generator:local
+    container_name: atlas-generator
+    env_file: .env
+    environment:
+      PG_HOST: postgres
+      PG_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+
+  connector-init:
+    image: atlas-billing-generator:local
+    container_name: atlas-connector-init
+    env_file: .env
+    environment:
+      CONNECT_URL: http://kafka-connect:8083
+      DEBEZIUM_CONNECTOR_CFG: /app/configs/debezium/postgres-connector.json
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./scripts:/app/scripts:ro
+    command: ["python", "/app/scripts/register_connector.py"]
+    depends_on:
+      kafka-connect:
+        condition: service_healthy
+      generator:
+        condition: service_started
+    restart: "no"
+
+  spark:
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    image: atlas-billing-spark:local
+    container_name: atlas-spark-streaming
+    env_file: .env
+    environment:
+      <<: *spark-env
+      CHECKPOINT_BASE: /opt/checkpoints
+      SPARK_MASTER: local[2]
+      PYTHONPATH: /opt/app/src:/opt/spark/python
+    entrypoint:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 2g
+      - --conf
+      - spark.ui.enabled=false
+      - /opt/app/src/streaming/cdc_streaming.py
+    volumes:
+      - ./src:/opt/app/src:ro
+      - spark-checkpoints:/opt/checkpoints
+    depends_on:
+      kafka:
+        condition: service_healthy
+      iceberg-rest:
+        condition: service_healthy
+      connector-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  dbt:
+    image: atlas-billing-spark:local
+    container_name: atlas-dbt
+    env_file: .env
+    environment:
+      <<: *spark-env
+      DBT_TARGET: local
+      DBT_PROFILES_DIR: /opt/dbt
+      DBT_SILVER_DATABASE: local
+      DBT_SILVER_SCHEMA: silver
+      PYTHONPATH: /opt/app/src:/opt/spark/python
+    entrypoint: ["/bin/sh", "-c", "exec sleep infinity"]
+    working_dir: /opt/dbt
+    volumes:
+      - ./dbt_project:/opt/dbt
+      - ./src:/opt/app/src:ro
+      - ./docs/evidence:/opt/evidence
+      - ./scripts:/opt/scripts:ro
+    depends_on:
+      spark:
+        condition: service_started
+      iceberg-rest:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dagster-webserver:
+    build:
+      context: .
+      dockerfile: docker/dagster/Dockerfile
+    image: atlas-billing-dagster:local
+    container_name: atlas-dagster-webserver
+    env_file: .env
+    environment:
+      DAGSTER_HOME: /opt/dagster_home
+      PYTHONPATH: /opt/dagster/app:/app/src
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./orchestration/dagster_app:/opt/dagster/app/dagster_app:ro
+      - ./orchestration/dagster_home:/opt/dagster_home
+    ports:
+      - "3000:3000"
+    command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-m", "dagster_app.definitions"]
+    depends_on:
+      dbt:
+        condition: service_started
+    restart: unless-stopped
+
+  dagster-daemon:
+    image: atlas-billing-dagster:local
+    container_name: atlas-dagster-daemon
+    env_file: .env
+    environment:
+      DAGSTER_HOME: /opt/dagster_home
+      PYTHONPATH: /opt/dagster/app:/app/src
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./orchestration/dagster_app:/opt/dagster/app/dagster_app:ro
+      - ./orchestration/dagster_home:/opt/dagster_home
+    command: ["dagster-daemon", "run", "-m", "dagster_app.definitions"]
+    depends_on:
+      dagster-webserver:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  kafkadata:
+  miniodata:
+  icebergdata:
+  spark-checkpoints:

@@ -1,0 +1,25 @@
+name: 'atlas_billing_cdc'
+version: '1.0.0'
+config-version: 2
+
+profile: 'atlas_billing'
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  atlas_billing_cdc:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+snapshots:
+  atlas_billing_cdc:
+    +target_schema: "{{ target.schema }}"
+    +strategy: timestamp
+    +unique_key: subscription_id
+    +updated_at: updated_at

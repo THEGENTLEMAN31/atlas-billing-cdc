@@ -1,0 +1,29 @@
+{
+  "name": "atlas-postgres-cdc",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "debezium",
+    "database.password": "debezium_pw",
+    "database.dbname": "atlas",
+    "topic.prefix": "saas",
+    "table.include.list": "public.plans,public.customers,public.subscriptions,public.invoices,public.payments",
+    "plugin.name": "pgoutput",
+    "slot.name": "atlas_cdc",
+    "publication.name": "atlas_publication",
+    "publication.autocreate.mode": "disabled",
+    "slot.drop.on.stop": "false",
+    "snapshot.mode": "initial",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false",
+    "decimal.handling.mode": "double",
+    "time.precision.mode": "connect",
+    "tombstones.on.delete": "false",
+    "heartbeat.interval.ms": "10000",
+    "heartbeat.topics.prefix": "__debezium-heartbeat"
+  }
+}

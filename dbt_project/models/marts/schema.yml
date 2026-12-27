@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: dim_plan
+    description: "Current plan catalogue (from Silver plans)."
+    columns:
+      - name: plan_id
+        tests: [unique, not_null]
+      - name: monthly_price_cents
+        tests: [not_null]
+      - name: billing_cycle
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['monthly', 'annual']
+
+  - name: dim_customer
+    description: "Current customer dimension; GDPR-deleted customers are physically absent."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['smb', 'mid_market', 'enterprise']
+
+  - name: dim_subscription_scd2
+    description: "dbt snapshot of Silver subscriptions (SCD Type 2 with dbt_valid_from/to)."
+    columns:
+      - name: dbt_scd_id
+        tests: [unique, not_null]
+      - name: subscription_id
+        tests: [not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['trial', 'active', 'past_due', 'canceled']
+
+  - name: dim_subscription_current
+    description: "Latest SCD2 version per subscription (dbt_valid_to is null)."
+    columns:
+      - name: subscription_id
+        tests: [unique, not_null]
+      - name: plan_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_plan')
+              field: plan_id
+
+  - name: fct_invoices
+    description: "Billing invoices enriched with subscription/customer/plan context."
+    columns:
+      - name: invoice_id
+        tests: [unique, not_null]
+      - name: subscription_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_subscription_current')
+              field: subscription_id
+      - name: amount_cents
+        tests: [not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['draft', 'open', 'paid', 'void', 'uncollectible']
+
+  - name: fct_payments
+    description: "Payment attempts tied to invoices."
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: invoice_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_invoices')
+              field: invoice_id
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['pending', 'succeeded', 'failed', 'refunded']
+      - name: attempt_number
+        tests: [not_null]
+
+  - name: mart_mrr_daily
+    description: "Daily MRR and past-due exposure by plan, from SCD2 subscription history."
+    columns:
+      - name: metric_date
+        tests: [not_null]
+      - name: plan_id
+        tests: [not_null]
+      - name: mrr_cents
+        tests: [not_null]
+
+  - name: mart_mrr_movements
+    description: "MRR movements (new, expansion, contraction, churn) by day."
+    columns:
+      - name: movement_date
+        tests: [not_null]
+      - name: movement_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['new', 'expansion', 'contraction', 'churn']
