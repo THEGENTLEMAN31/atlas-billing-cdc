@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-27T17:48:30.059040+00:00",
+  "command": "expire",
+  "results": [
+    {
+      "table": "local.bronze.cdc_events",
+      "deleted_data_files_count": 358,
+      "deleted_manifest_files_count": 448,
+      "error": null
+    },
+    {
+      "table": "local.silver.customers",
+      "deleted_data_files_count": 314,
+      "deleted_manifest_files_count": 623,
+      "error": null
+    },
+    {
+      "table": "local.silver.plans",
+      "deleted_data_files_count": 59,
+      "deleted_manifest_files_count": 117,
+      "error": null
+    },
+    {
+      "table": "local.silver.subscriptions",
+      "deleted_data_files_count": 351,
+      "deleted_manifest_files_count": 701,
+      "error": null
+    },
+    {
+      "table": "local.silver.invoices",
+      "deleted_data_files_count": 350,
+      "deleted_manifest_files_count": 495,
+      "error": null
+    },
+    {
+      "table": "local.silver.payments",
+      "deleted_data_files_count": 354,
+      "deleted_manifest_files_count": 492,
+      "error": null
+    },
+    {
+      "table": "local.silver.quarantine_events",
+      "deleted_data_files_count": 0,
+      "deleted_manifest_files_count": 0,
+      "error": null
+    },
+    {
+      "table": "local.silver.cdc_tombstones",
+      "deleted_data_files_count": 0,
+      "deleted_manifest_files_count": 0,
+      "error": null
+    }
+  ]
+}

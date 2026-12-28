@@ -1,0 +1,29 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/27 17:51:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+READY waiting for marker
+[Stage 0:>                                                          (0 + 1) / 1][Stage 2:>                  (0 + 1) / 1][Stage 6:>                  (0 + 1) / 2][Stage 2:>    (0 + 1) / 1][Stage 6:>    (0 + 1) / 2][Stage 8:>    (0 + 0) / 1]                                                                                {
+  "generated_at": "2026-12-27T17:51:32.100186+00:00",
+  "converged": true,
+  "catchup_seconds": 14.24,
+  "waited_seconds": 14.24,
+  "expected": {
+    "plans": 4,
+    "customers": 723,
+    "subscriptions": 726,
+    "invoices": 2493,
+    "payments": 2493,
+    "invoices_sum": 3565197200,
+    "payments_sum": 3565197200
+  },
+  "observed": {
+    "plans": 4,
+    "customers": 723,
+    "subscriptions": 726,
+    "invoices": 2493,
+    "payments": 2493,
+    "invoices_sum": 3565197200,
+    "payments_sum": 3565197200
+  }
+}
+2026-12-27 17:51:32,407 INFO py4j.clientserver Closing down clientserver connection

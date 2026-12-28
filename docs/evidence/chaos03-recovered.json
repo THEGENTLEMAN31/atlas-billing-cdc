@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-27T17:39:44.643272+00:00",
+  "bronze": {
+    "events": 13639,
+    "duplicate_extra_rows": 50,
+    "duplicate_groups": 22
+  },
+  "silver": {
+    "plans": 4,
+    "customers": 720,
+    "subscriptions": 720,
+    "invoices": 2440,
+    "payments": 2440,
+    "invoices_sum": 3478640100,
+    "payments_sum": 3478640100,
+    "payments_succeeded_sum": 3367156500,
+    "duplicate_pk_customers": 0,
+    "duplicate_pk_invoices": 0,
+    "tombstones": 0
+  },
+  "quarantine": {
+    "by_reason": {
+      "invalid_enum:status": 5,
+      "invalid_json": 5,
+      "invalid_value:attempt_number": 5,
+      "missing_primary_key": 5,
+      "negative_amount:amount_cents": 5
+    },
+    "total": 25
+  },
+  "schema": {
+    "customers_columns": [
+      "customer_id",
+      "email_hash",
+      "country",
+      "segment",
+      "created_at",
+      "updated_at",
+      "source_ts_ms",
+      "lsn",
+      "ingested_at",
+      "promo_code"
+    ],
+    "promo_code_non_null": 715,
+    "promo_code_sample": [
+      {
+        "customer_id": "cus_000001",
+        "promo_code": "PROMO-0000"
+      },
+      {
+        "customer_id": "cus_000002",
+        "promo_code": "PROMO-0000"
+      },
+      {
+        "customer_id": "cus_000003",
+        "promo_code": "PROMO-0000"
+      }
+    ]
+  },
+  "gold": {
+    "dim_plan": 4,
+    "dim_customer": 715,
+    "dim_subscription_scd2": 928,
+    "dim_subscription_current": 715,
+    "fct_invoices": 2417,
+    "fct_payments": 2417,
+    "mart_mrr_daily": 4,
+    "mart_mrr_movements": 4,
+    "ml_churn_features": 214,
+    "dim_customer_columns": [
+      "customer_id",
+      "email_hash",
+      "country",
+      "segment",
+      "created_at",
+      "updated_at",
+      "source_ts_ms",
+      "lsn",
+      "ingested_at",
+      "promo_code"
+    ],
+    "dim_customer_promo_code_non_null": 715,
+    "latest_mrr": {
+      "metric_date": "2026-12-27",
+      "mrr_cents": 518152000,
+      "past_due_mrr_cents": 6694300,
+      "active_subscriptions": 327
+    }
+  }
+}

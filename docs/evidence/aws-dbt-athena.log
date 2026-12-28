@@ -1,0 +1,189 @@
+[dbt-aws] target=aws silver=AwsDataCatalog.atlas_silver gold=AwsDataCatalog.atlas_gold workgroup=atlas-billing-wg
+[dbt-aws] staging=s3://atlas-billing-cdc-948897434581-athena-results/dbt/staging/ data=s3://atlas-billing-cdc-948897434581-lakehouse/dbt/
+================ dbt snapshot ================
+04:25:16  Running with dbt=1.12.8
+04:25:18  Registered adapter: athena=1.9.5
+04:25:23  [WARNING][MissingArgumentsPropertyInGenericTestDeprecation]: Deprecated
+functionality
+Found top-level arguments to test `accepted_values` defined on
+'dim_subscription_scd2' in package 'atlas_billing_cdc' (snapshots/schema.yml).
+Arguments to generic tests should be nested under the `arguments` property.
+04:25:26  Found 12 models, 1 snapshot, 41 data tests, 6 sources, 507 macros
+04:25:26  
+04:25:26  Concurrency: 1 threads (target='aws')
+04:25:26  
+04:25:27  1 of 1 START snapshot atlas_gold.dim_subscription_scd2 ......................... [RUN]
+04:25:34  1 of 1 OK snapshotted atlas_gold.dim_subscription_scd2 ......................... [OK 0 in 6.40s]
+04:25:34  
+04:25:34  Finished running 1 snapshot in 0 hours 0 minutes and 7.70 seconds (7.70s).
+04:25:34  
+04:25:34  Completed successfully
+04:25:34  
+04:25:34  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+04:25:34  [WARNING][DeprecationsSummary]: Deprecated functionality
+Summary of encountered deprecations:
+- MissingArgumentsPropertyInGenericTestDeprecation: 9 occurrences
+To see all deprecation instances instead of just the first occurrence of each,
+run command again with the `--show-all-deprecations` flag. You may also need to
+run with `--no-partial-parse` as some deprecations are only encountered during
+parsing.
+================ dbt snapshot OK ================
+================ dbt run ================
+04:25:42  Running with dbt=1.12.8
+04:25:43  Registered adapter: athena=1.9.5
+04:25:49  [WARNING][MissingArgumentsPropertyInGenericTestDeprecation]: Deprecated
+functionality
+Found top-level arguments to test `accepted_values` defined on 'dim_plan' in
+package 'atlas_billing_cdc' (models/marts/schema.yml). Arguments to generic
+tests should be nested under the `arguments` property.
+04:25:51  Found 12 models, 1 snapshot, 41 data tests, 6 sources, 507 macros
+04:25:51  
+04:25:51  Concurrency: 1 threads (target='aws')
+04:25:51  
+04:25:52  1 of 12 START sql table model atlas_gold.dim_subscription_current .............. [RUN]
+04:26:00  1 of 12 OK created sql table model atlas_gold.dim_subscription_current ......... [OK 5278 in 8.17s]
+04:26:00  2 of 12 START sql view model atlas_gold.stg_customers .......................... [RUN]
+04:26:03  2 of 12 OK created sql view model atlas_gold.stg_customers ..................... [OK -1 in 2.95s]
+04:26:03  3 of 12 START sql view model atlas_gold.stg_invoices ........................... [RUN]
+04:26:05  3 of 12 OK created sql view model atlas_gold.stg_invoices ...................... [OK -1 in 1.84s]
+04:26:05  4 of 12 START sql view model atlas_gold.stg_payments ........................... [RUN]
+04:26:07  4 of 12 OK created sql view model atlas_gold.stg_payments ...................... [OK -1 in 1.81s]
+04:26:07  5 of 12 START sql view model atlas_gold.stg_plans .............................. [RUN]
+04:26:09  5 of 12 OK created sql view model atlas_gold.stg_plans ......................... [OK -1 in 1.82s]
+04:26:09  6 of 12 START sql view model atlas_gold.stg_subscriptions ...................... [RUN]
+04:26:11  6 of 12 OK created sql view model atlas_gold.stg_subscriptions ................. [OK -1 in 2.59s]
+04:26:11  7 of 12 START sql table model atlas_gold.dim_customer .......................... [RUN]
+04:26:19  7 of 12 OK created sql table model atlas_gold.dim_customer ..................... [OK 5275 in 7.81s]
+04:26:19  8 of 12 START sql table model atlas_gold.fct_invoices .......................... [RUN]
+04:26:27  8 of 12 OK created sql table model atlas_gold.fct_invoices ..................... [OK 18323 in 8.24s]
+04:26:27  9 of 12 START sql table model atlas_gold.dim_plan .............................. [RUN]
+04:26:35  9 of 12 OK created sql table model atlas_gold.dim_plan ......................... [OK 4 in 7.84s]
+04:26:35  10 of 12 START sql table model atlas_gold.fct_payments ......................... [RUN]
+04:26:43  10 of 12 OK created sql table model atlas_gold.fct_payments .................... [OK 18323 in 8.26s]
+04:26:43  11 of 12 START sql table model atlas_gold.mart_mrr_daily ....................... [RUN]
+04:26:52  11 of 12 OK created sql table model atlas_gold.mart_mrr_daily .................. [OK 8 in 8.26s]
+04:26:52  12 of 12 START sql table model atlas_gold.mart_mrr_movements ................... [RUN]
+04:26:59  12 of 12 OK created sql table model atlas_gold.mart_mrr_movements .............. [OK 2 in 7.72s]
+04:26:59  
+04:26:59  Finished running 7 table models, 5 view models in 0 hours 1 minutes and 8.63 seconds (68.63s).
+04:26:59  
+04:26:59  Completed successfully
+04:26:59  
+04:26:59  Done. PASS=12 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=12
+04:26:59  [WARNING][DeprecationsSummary]: Deprecated functionality
+Summary of encountered deprecations:
+- MissingArgumentsPropertyInGenericTestDeprecation: 9 occurrences
+To see all deprecation instances instead of just the first occurrence of each,
+run command again with the `--show-all-deprecations` flag. You may also need to
+run with `--no-partial-parse` as some deprecations are only encountered during
+parsing.
+================ dbt run OK ================
+================ dbt test ================
+04:27:08  Running with dbt=1.12.8
+04:27:09  Registered adapter: athena=1.9.5
+04:27:16  [WARNING][MissingArgumentsPropertyInGenericTestDeprecation]: Deprecated
+functionality
+Found top-level arguments to test `accepted_values` defined on 'dim_plan' in
+package 'atlas_billing_cdc' (models/marts/schema.yml). Arguments to generic
+tests should be nested under the `arguments` property.
+04:27:17  Found 12 models, 1 snapshot, 41 data tests, 6 sources, 507 macros
+04:27:17  
+04:27:17  Concurrency: 1 threads (target='aws')
+04:27:17  
+04:27:18  1 of 41 START test accepted_values_dim_customer_segment__smb__mid_market__enterprise  [RUN]
+04:27:19  1 of 41 PASS accepted_values_dim_customer_segment__smb__mid_market__enterprise . [PASS in 1.62s]
+04:27:19  2 of 41 START test accepted_values_dim_plan_billing_cycle__monthly__annual ..... [RUN]
+04:27:21  2 of 41 PASS accepted_values_dim_plan_billing_cycle__monthly__annual ........... [PASS in 1.54s]
+04:27:21  3 of 41 START test accepted_values_dim_subscription_scd2_status__trial__active__past_due__canceled  [RUN]
+04:27:23  3 of 41 PASS accepted_values_dim_subscription_scd2_status__trial__active__past_due__canceled  [PASS in 1.56s]
+04:27:23  4 of 41 START test accepted_values_fct_invoices_status__draft__open__paid__void__uncollectible  [RUN]
+04:27:24  4 of 41 PASS accepted_values_fct_invoices_status__draft__open__paid__void__uncollectible  [PASS in 1.50s]
+04:27:24  5 of 41 START test accepted_values_fct_payments_status__pending__succeeded__failed__refunded  [RUN]
+04:27:26  5 of 41 PASS accepted_values_fct_payments_status__pending__succeeded__failed__refunded  [PASS in 1.50s]
+04:27:26  6 of 41 START test accepted_values_mart_mrr_movements_movement_type__new__expansion__contraction__churn  [RUN]
+04:27:27  6 of 41 PASS accepted_values_mart_mrr_movements_movement_type__new__expansion__contraction__churn  [PASS in 1.56s]
+04:27:27  7 of 41 START test assert_mrr_daily_non_negative ............................... [RUN]
+04:27:30  7 of 41 PASS assert_mrr_daily_non_negative ..................................... [PASS in 2.48s]
+04:27:30  8 of 41 START test assert_paid_invoice_has_successful_payment .................. [RUN]
+04:27:31  8 of 41 PASS assert_paid_invoice_has_successful_payment ........................ [PASS in 1.55s]
+04:27:31  9 of 41 START test assert_payment_amounts_valid ................................ [RUN]
+04:27:33  9 of 41 PASS assert_payment_amounts_valid ...................................... [PASS in 1.56s]
+04:27:33  10 of 41 START test not_null_dim_customer_customer_id .......................... [RUN]
+04:27:36  10 of 41 PASS not_null_dim_customer_customer_id ................................ [PASS in 3.55s]
+04:27:36  11 of 41 START test not_null_dim_customer_segment .............................. [RUN]
+04:27:38  11 of 41 PASS not_null_dim_customer_segment .................................... [PASS in 1.55s]
+04:27:38  12 of 41 START test not_null_dim_plan_billing_cycle ............................ [RUN]
+04:27:39  12 of 41 PASS not_null_dim_plan_billing_cycle .................................. [PASS in 1.55s]
+04:27:39  13 of 41 START test not_null_dim_plan_monthly_price_cents ...................... [RUN]
+04:27:41  13 of 41 PASS not_null_dim_plan_monthly_price_cents ............................ [PASS in 1.60s]
+04:27:41  14 of 41 START test not_null_dim_plan_plan_id .................................. [RUN]
+04:27:43  14 of 41 PASS not_null_dim_plan_plan_id ........................................ [PASS in 1.56s]
+04:27:43  15 of 41 START test not_null_dim_subscription_current_plan_id .................. [RUN]
+04:27:45  15 of 41 PASS not_null_dim_subscription_current_plan_id ........................ [PASS in 2.54s]
+04:27:45  16 of 41 START test not_null_dim_subscription_current_subscription_id .......... [RUN]
+04:27:47  16 of 41 PASS not_null_dim_subscription_current_subscription_id ................ [PASS in 1.56s]
+04:27:47  17 of 41 START test not_null_dim_subscription_scd2_dbt_scd_id .................. [RUN]
+04:27:48  17 of 41 PASS not_null_dim_subscription_scd2_dbt_scd_id ........................ [PASS in 1.56s]
+04:27:48  18 of 41 START test not_null_dim_subscription_scd2_status ...................... [RUN]
+04:27:50  18 of 41 PASS not_null_dim_subscription_scd2_status ............................ [PASS in 1.55s]
+04:27:50  19 of 41 START test not_null_dim_subscription_scd2_subscription_id ............. [RUN]
+04:27:51  19 of 41 PASS not_null_dim_subscription_scd2_subscription_id ................... [PASS in 1.55s]
+04:27:51  20 of 41 START test not_null_fct_invoices_amount_cents ......................... [RUN]
+04:27:53  20 of 41 PASS not_null_fct_invoices_amount_cents ............................... [PASS in 1.54s]
+04:27:53  21 of 41 START test not_null_fct_invoices_invoice_id ........................... [RUN]
+04:27:54  21 of 41 PASS not_null_fct_invoices_invoice_id ................................. [PASS in 1.53s]
+04:27:54  22 of 41 START test not_null_fct_invoices_status ............................... [RUN]
+04:27:57  22 of 41 PASS not_null_fct_invoices_status ..................................... [PASS in 2.48s]
+04:27:57  23 of 41 START test not_null_fct_invoices_subscription_id ...................... [RUN]
+04:27:58  23 of 41 PASS not_null_fct_invoices_subscription_id ............................ [PASS in 1.53s]
+04:27:58  24 of 41 START test not_null_fct_payments_attempt_number ....................... [RUN]
+04:28:00  24 of 41 PASS not_null_fct_payments_attempt_number ............................. [PASS in 1.59s]
+04:28:00  25 of 41 START test not_null_fct_payments_invoice_id ........................... [RUN]
+04:28:02  25 of 41 PASS not_null_fct_payments_invoice_id ................................. [PASS in 1.72s]
+04:28:02  26 of 41 START test not_null_fct_payments_payment_id ........................... [RUN]
+04:28:03  26 of 41 PASS not_null_fct_payments_payment_id ................................. [PASS in 1.64s]
+04:28:03  27 of 41 START test not_null_fct_payments_status ............................... [RUN]
+04:28:07  27 of 41 PASS not_null_fct_payments_status ..................................... [PASS in 3.64s]
+04:28:07  28 of 41 START test not_null_mart_mrr_daily_metric_date ........................ [RUN]
+04:28:09  28 of 41 PASS not_null_mart_mrr_daily_metric_date .............................. [PASS in 1.52s]
+04:28:09  29 of 41 START test not_null_mart_mrr_daily_mrr_cents .......................... [RUN]
+04:28:10  29 of 41 PASS not_null_mart_mrr_daily_mrr_cents ................................ [PASS in 1.54s]
+04:28:10  30 of 41 START test not_null_mart_mrr_daily_plan_id ............................ [RUN]
+04:28:13  30 of 41 PASS not_null_mart_mrr_daily_plan_id .................................. [PASS in 2.56s]
+04:28:13  31 of 41 START test not_null_mart_mrr_movements_movement_date .................. [RUN]
+04:28:14  31 of 41 PASS not_null_mart_mrr_movements_movement_date ........................ [PASS in 1.51s]
+04:28:14  32 of 41 START test not_null_mart_mrr_movements_movement_type .................. [RUN]
+04:28:16  32 of 41 PASS not_null_mart_mrr_movements_movement_type ........................ [PASS in 1.55s]
+04:28:16  33 of 41 START test relationships_dim_subscription_current_plan_id__plan_id__ref_dim_plan_  [RUN]
+04:28:17  33 of 41 PASS relationships_dim_subscription_current_plan_id__plan_id__ref_dim_plan_  [PASS in 1.58s]
+04:28:17  34 of 41 START test relationships_fct_invoices_subscription_id__subscription_id__ref_dim_subscription_current_  [RUN]
+04:28:19  34 of 41 PASS relationships_fct_invoices_subscription_id__subscription_id__ref_dim_subscription_current_  [PASS in 1.55s]
+04:28:19  35 of 41 START test relationships_fct_payments_invoice_id__invoice_id__ref_fct_invoices_  [RUN]
+04:28:20  35 of 41 PASS relationships_fct_payments_invoice_id__invoice_id__ref_fct_invoices_  [PASS in 1.55s]
+04:28:20  36 of 41 START test unique_dim_customer_customer_id ............................ [RUN]
+04:28:22  36 of 41 PASS unique_dim_customer_customer_id .................................. [PASS in 1.54s]
+04:28:22  37 of 41 START test unique_dim_plan_plan_id .................................... [RUN]
+04:28:24  37 of 41 PASS unique_dim_plan_plan_id .......................................... [PASS in 2.48s]
+04:28:24  38 of 41 START test unique_dim_subscription_current_subscription_id ............ [RUN]
+04:28:26  38 of 41 PASS unique_dim_subscription_current_subscription_id .................. [PASS in 1.58s]
+04:28:26  39 of 41 START test unique_dim_subscription_scd2_dbt_scd_id .................... [RUN]
+04:28:28  39 of 41 PASS unique_dim_subscription_scd2_dbt_scd_id .......................... [PASS in 1.61s]
+04:28:28  40 of 41 START test unique_fct_invoices_invoice_id ............................. [RUN]
+04:28:29  40 of 41 PASS unique_fct_invoices_invoice_id ................................... [PASS in 1.56s]
+04:28:29  41 of 41 START test unique_fct_payments_payment_id ............................. [RUN]
+04:28:31  41 of 41 PASS unique_fct_payments_payment_id ................................... [PASS in 1.56s]
+04:28:31  
+04:28:31  Finished running 41 data tests in 0 hours 1 minutes and 13.81 seconds (73.81s).
+04:28:31  
+04:28:31  Completed successfully
+04:28:31  
+04:28:31  Done. PASS=41 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=41
+04:28:31  [WARNING][DeprecationsSummary]: Deprecated functionality
+Summary of encountered deprecations:
+- MissingArgumentsPropertyInGenericTestDeprecation: 9 occurrences
+To see all deprecation instances instead of just the first occurrence of each,
+run command again with the `--show-all-deprecations` flag. You may also need to
+run with `--no-partial-parse` as some deprecations are only encountered during
+parsing.
+================ dbt test OK ================
+[dbt-aws] all dbt steps succeeded

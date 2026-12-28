@@ -1,0 +1,171 @@
+{
+  "generated_at_utc": "2026-12-28T04:30:33Z",
+  "account_id": "948897434581",
+  "region": "eu-west-3",
+  "rds": {
+    "identifier": "atlas-billing-cdc-source",
+    "engine": "postgres",
+    "engine_version": "16.13",
+    "instance_class": "db.t4g.micro",
+    "status": "available",
+    "row_counts": {
+      "plans": 4,
+      "customers": 5275,
+      "subscriptions": 5278,
+      "invoices": 18323,
+      "payments": 18323
+    },
+    "amount_sums_cents": {
+      "invoices": 33050982800,
+      "payments": 33050982800
+    }
+  },
+  "dms": {
+    "replication_instance": "atlas-billing-cdc-dms",
+    "instance_class": "dms.t3.large",
+    "engine_version": "3.6.1",
+    "task": "atlas-billing-cdc-cdc",
+    "status": "running",
+    "full_load_progress_percent": 100,
+    "tables_loaded": 5,
+    "tables_errored": 0,
+    "support_lobs": false,
+    "parquet_columns_verified": {
+      "plans": [
+        "Op",
+        "source_ts_ms",
+        "plan_id",
+        "name",
+        "monthly_price_cents",
+        "billing_cycle",
+        "is_active",
+        "updated_at"
+      ],
+      "customers": [
+        "Op",
+        "source_ts_ms",
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at"
+      ],
+      "subscriptions": [
+        "Op",
+        "source_ts_ms",
+        "subscription_id",
+        "customer_id",
+        "plan_id",
+        "status",
+        "seat_count",
+        "started_at",
+        "updated_at"
+      ],
+      "invoices": [
+        "Op",
+        "source_ts_ms",
+        "invoice_id",
+        "subscription_id",
+        "period_start",
+        "period_end",
+        "amount_cents",
+        "status",
+        "issued_at"
+      ],
+      "payments": [
+        "Op",
+        "source_ts_ms",
+        "payment_id",
+        "invoice_id",
+        "amount_cents",
+        "status",
+        "attempt_number",
+        "event_ts"
+      ]
+    }
+  },
+  "glue": {
+    "bronze": {
+      "job": "atlas-billing-cdc-bronze",
+      "run_id": "jr_9654b39484c47613545f398c8a42377258c4bd7681e164a5ee130f7419e58332",
+      "state": "SUCCEEDED",
+      "execution_seconds": 119,
+      "target_table": "atlas_bronze.cdc_events"
+    },
+    "silver": {
+      "job": "atlas-billing-cdc-silver",
+      "run_id": "jr_60959b7716d6b9cb458b5110d302cdb75e09968897e99ca72f515122ef818fa4",
+      "state": "SUCCEEDED",
+      "execution_seconds": 135,
+      "target_tables": [
+        "plans",
+        "customers",
+        "subscriptions",
+        "invoices",
+        "payments",
+        "quarantine_events",
+        "cdc_tombstones"
+      ]
+    }
+  },
+  "athena": {
+    "workgroup": "atlas-billing-wg",
+    "bronze_cdc_events": 47203,
+    "silver_row_counts": {
+      "plans": 4,
+      "customers": 5275,
+      "subscriptions": 5278,
+      "invoices": 18323,
+      "payments": 18323,
+      "quarantine_events": 0
+    },
+    "gold_row_counts": {
+      "dim_plan": 4,
+      "dim_customer": 5275,
+      "dim_subscription_scd2": 5278,
+      "dim_subscription_current": 5278,
+      "fct_invoices": 18323,
+      "fct_payments": 18323,
+      "mart_mrr_daily": 8,
+      "mart_mrr_movements": 2
+    },
+    "gold_table_format": "ICEBERG",
+    "amount_sums_cents": {
+      "fct_invoices": 33050982800,
+      "fct_payments": 33050982800
+    },
+    "sums_match_rds": true
+  },
+  "dbt_athena": {
+    "image": "948897434581.dkr.ecr.eu-west-3.amazonaws.com/atlas-billing-cdc-dbt:latest",
+    "image_digest": "sha256:fa2f4df86b5082f1b25403ed31707aacdbd79d22a055d939aef26cea0915adde",
+    "adapter": "dbt-athena-community 1.9.5",
+    "dbt_version": "1.12.8",
+    "target": "aws",
+    "snapshot": {
+      "result": "PASS=1",
+      "rows_affected": 5278
+    },
+    "run": {
+      "result": "PASS=12",
+      "tables": 7,
+      "views": 5
+    },
+    "test": {
+      "result": "PASS=41"
+    },
+    "evidence_log": "docs/evidence/aws-dbt-athena.log"
+  },
+  "step_functions": {
+    "state_machine": "atlas-billing-cdc-pipeline",
+    "execution_arn": "arn:aws:states:eu-west-3:948897434581:execution:atlas-billing-cdc-pipeline:5237bee9-6347-49e9-8ec4-5aae2f1d7b50",
+    "status": "SUCCEEDED",
+    "started_at": "2026-12-28T05:18:57.068+01:00",
+    "stopped_at": "2026-12-28T05:28:46.350+01:00",
+    "duration_seconds": 589.3,
+    "ecs_task_arn": "arn:aws:ecs:eu-west-3:948897434581:task/atlas-billing-cdc-dbt/92cae7e50dab4419bc2993787612c9a7",
+    "ecs_exit_code": 0,
+    "scheduler_state": "DISABLED"
+  }
+}

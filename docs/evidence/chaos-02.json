@@ -1,0 +1,185 @@
+{
+  "scenario": "02_schema_evolution_duplicates_late",
+  "generated_at": "2026-12-27T17:36:51Z",
+  "injected_duplicates": 25,
+  "injected_late": 15,
+  "pg_promo_count": 715,
+  "before": {
+    "generated_at": "2026-12-27T17:33:35.122421+00:00",
+    "bronze": {
+      "events": 13437,
+      "duplicate_extra_rows": 25,
+      "duplicate_groups": 13
+    },
+    "silver": {
+      "plans": 4,
+      "customers": 715,
+      "subscriptions": 715,
+      "invoices": 2417,
+      "payments": 2417,
+      "invoices_sum": 3461384200,
+      "payments_sum": 3461384200,
+      "payments_succeeded_sum": 3353395100,
+      "duplicate_pk_customers": 0,
+      "duplicate_pk_invoices": 0,
+      "tombstones": 0
+    },
+    "quarantine": {
+      "by_reason": {},
+      "total": 0
+    },
+    "schema": {
+      "customers_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "promo_code_non_null": 694,
+      "promo_code_sample": [
+        {
+          "customer_id": "cus_000001",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000002",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000003",
+          "promo_code": "PROMO-0000"
+        }
+      ]
+    },
+    "gold": {
+      "dim_plan": 4,
+      "dim_customer": 696,
+      "dim_subscription_scd2": 864,
+      "dim_subscription_current": 695,
+      "fct_invoices": 2340,
+      "fct_payments": 2340,
+      "mart_mrr_daily": 4,
+      "mart_mrr_movements": 4,
+      "ml_churn_features": 214,
+      "dim_customer_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "dim_customer_promo_code_non_null": 694,
+      "latest_mrr": {
+        "metric_date": "2026-12-27",
+        "mrr_cents": 524553100,
+        "past_due_mrr_cents": 7930400,
+        "active_subscriptions": 321
+      }
+    }
+  },
+  "after": {
+    "generated_at": "2026-12-27T17:36:36.055261+00:00",
+    "bronze": {
+      "events": 13498,
+      "duplicate_extra_rows": 50,
+      "duplicate_groups": 22
+    },
+    "silver": {
+      "plans": 4,
+      "customers": 715,
+      "subscriptions": 715,
+      "invoices": 2417,
+      "payments": 2417,
+      "invoices_sum": 3461384200,
+      "payments_sum": 3461384200,
+      "payments_succeeded_sum": 3353395100,
+      "duplicate_pk_customers": 0,
+      "duplicate_pk_invoices": 0,
+      "tombstones": 0
+    },
+    "quarantine": {
+      "by_reason": {},
+      "total": 0
+    },
+    "schema": {
+      "customers_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "promo_code_non_null": 715,
+      "promo_code_sample": [
+        {
+          "customer_id": "cus_000001",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000002",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000003",
+          "promo_code": "PROMO-0000"
+        }
+      ]
+    },
+    "gold": {
+      "dim_plan": 4,
+      "dim_customer": 715,
+      "dim_subscription_scd2": 928,
+      "dim_subscription_current": 715,
+      "fct_invoices": 2417,
+      "fct_payments": 2417,
+      "mart_mrr_daily": 4,
+      "mart_mrr_movements": 4,
+      "ml_churn_features": 214,
+      "dim_customer_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "dim_customer_promo_code_non_null": 715,
+      "latest_mrr": {
+        "metric_date": "2026-12-27",
+        "mrr_cents": 518152000,
+        "past_due_mrr_cents": 6694300,
+        "active_subscriptions": 327
+      }
+    }
+  },
+  "result": {
+    "bronze_events_before": 13437,
+    "bronze_events_after": 13498,
+    "duplicate_extra_rows_in_bronze": 50,
+    "silver_rows_stable": true,
+    "promo_code_silver_non_null": 715,
+    "promo_code_gold_non_null": 715,
+    "duplicate_pk_customers": 0,
+    "duplicate_pk_invoices": 0
+  }
+}

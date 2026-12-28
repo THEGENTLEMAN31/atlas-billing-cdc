@@ -1,0 +1,190 @@
+{
+  "generated_at": "2026-12-27T17:48:08.791337+00:00",
+  "command": "optimize",
+  "results": [
+    {
+      "table": "local.bronze.cdc_events",
+      "before": {
+        "table": "local.bronze.cdc_events",
+        "file_count": 15,
+        "total_bytes": 1470593,
+        "avg_file_bytes": 98039.53333333334,
+        "row_count": 13680
+      },
+      "after": {
+        "table": "local.bronze.cdc_events",
+        "file_count": 1,
+        "total_bytes": 1376487,
+        "avg_file_bytes": 1376487.0,
+        "row_count": 13680
+      },
+      "rewritten_data_files_count": 15,
+      "added_data_files_count": 1,
+      "duration_ms": 2733.55,
+      "query_latency_before_ms": 261.38,
+      "query_latency_after_ms": 188.75,
+      "error": null
+    },
+    {
+      "table": "local.silver.customers",
+      "before": {
+        "table": "local.silver.customers",
+        "file_count": 1,
+        "total_bytes": 37349,
+        "avg_file_bytes": 37349.0,
+        "row_count": 718
+      },
+      "after": {
+        "table": "local.silver.customers",
+        "file_count": 1,
+        "total_bytes": 37349,
+        "avg_file_bytes": 37349.0,
+        "row_count": 718
+      },
+      "rewritten_data_files_count": 0,
+      "added_data_files_count": 0,
+      "duration_ms": 83.68,
+      "query_latency_before_ms": 176.76,
+      "query_latency_after_ms": 162.39,
+      "error": null
+    },
+    {
+      "table": "local.silver.plans",
+      "before": {
+        "table": "local.silver.plans",
+        "file_count": 1,
+        "total_bytes": 2845,
+        "avg_file_bytes": 2845.0,
+        "row_count": 4
+      },
+      "after": {
+        "table": "local.silver.plans",
+        "file_count": 1,
+        "total_bytes": 2845,
+        "avg_file_bytes": 2845.0,
+        "row_count": 4
+      },
+      "rewritten_data_files_count": 0,
+      "added_data_files_count": 0,
+      "duration_ms": 80.01,
+      "query_latency_before_ms": 138.46,
+      "query_latency_after_ms": 120.31,
+      "error": null
+    },
+    {
+      "table": "local.silver.subscriptions",
+      "before": {
+        "table": "local.silver.subscriptions",
+        "file_count": 1,
+        "total_bytes": 19754,
+        "avg_file_bytes": 19754.0,
+        "row_count": 721
+      },
+      "after": {
+        "table": "local.silver.subscriptions",
+        "file_count": 1,
+        "total_bytes": 19754,
+        "avg_file_bytes": 19754.0,
+        "row_count": 721
+      },
+      "rewritten_data_files_count": 0,
+      "added_data_files_count": 0,
+      "duration_ms": 60.18,
+      "query_latency_before_ms": 148.8,
+      "query_latency_after_ms": 139.22,
+      "error": null
+    },
+    {
+      "table": "local.silver.invoices",
+      "before": {
+        "table": "local.silver.invoices",
+        "file_count": 1,
+        "total_bytes": 52799,
+        "avg_file_bytes": 52799.0,
+        "row_count": 2448
+      },
+      "after": {
+        "table": "local.silver.invoices",
+        "file_count": 1,
+        "total_bytes": 52799,
+        "avg_file_bytes": 52799.0,
+        "row_count": 2448
+      },
+      "rewritten_data_files_count": 0,
+      "added_data_files_count": 0,
+      "duration_ms": 56.04,
+      "query_latency_before_ms": 111.95,
+      "query_latency_after_ms": 114.44,
+      "error": null
+    },
+    {
+      "table": "local.silver.payments",
+      "before": {
+        "table": "local.silver.payments",
+        "file_count": 1,
+        "total_bytes": 32728,
+        "avg_file_bytes": 32728.0,
+        "row_count": 2448
+      },
+      "after": {
+        "table": "local.silver.payments",
+        "file_count": 1,
+        "total_bytes": 32728,
+        "avg_file_bytes": 32728.0,
+        "row_count": 2448
+      },
+      "rewritten_data_files_count": 0,
+      "added_data_files_count": 0,
+      "duration_ms": 77.21,
+      "query_latency_before_ms": 132.03,
+      "query_latency_after_ms": 123.37,
+      "error": null
+    },
+    {
+      "table": "local.silver.quarantine_events",
+      "before": {
+        "table": "local.silver.quarantine_events",
+        "file_count": 4,
+        "total_bytes": 21016,
+        "avg_file_bytes": 5254.0,
+        "row_count": 50
+      },
+      "after": {
+        "table": "local.silver.quarantine_events",
+        "file_count": 1,
+        "total_bytes": 5860,
+        "avg_file_bytes": 5860.0,
+        "row_count": 50
+      },
+      "rewritten_data_files_count": 4,
+      "added_data_files_count": 1,
+      "duration_ms": 296.98,
+      "query_latency_before_ms": 114.81,
+      "query_latency_after_ms": 74.77,
+      "error": null
+    },
+    {
+      "table": "local.silver.cdc_tombstones",
+      "before": {
+        "table": "local.silver.cdc_tombstones",
+        "file_count": 1,
+        "total_bytes": 1656,
+        "avg_file_bytes": 1656.0,
+        "row_count": 3
+      },
+      "after": {
+        "table": "local.silver.cdc_tombstones",
+        "file_count": 1,
+        "total_bytes": 1656,
+        "avg_file_bytes": 1656.0,
+        "row_count": 3
+      },
+      "rewritten_data_files_count": 0,
+      "added_data_files_count": 0,
+      "duration_ms": 40.33,
+      "query_latency_before_ms": 74.3,
+      "query_latency_after_ms": 77.6,
+      "error": null
+    }
+  ]
+}

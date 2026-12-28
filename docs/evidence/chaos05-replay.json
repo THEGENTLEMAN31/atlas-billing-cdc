@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-27T17:47:33.365631",
+  "replayed_events": 13680,
+  "stats": {
+    "received": 13680,
+    "valid": 13655,
+    "quarantined": 25,
+    "ignored": 0
+  },
+  "before": {
+    "plans_count": 4,
+    "customers_count": 718,
+    "subscriptions_count": 721,
+    "invoices_count": 2448,
+    "payments_count": 2448,
+    "invoices_amount_cents_sum": 3482032900,
+    "payments_amount_cents_sum": 3482032900,
+    "payments_succeeded_sum": 3370041300,
+    "quarantine_count": 50
+  },
+  "after": {
+    "plans_count": 4,
+    "customers_count": 718,
+    "subscriptions_count": 721,
+    "invoices_count": 2448,
+    "payments_count": 2448,
+    "invoices_amount_cents_sum": 3482032900,
+    "payments_amount_cents_sum": 3482032900,
+    "payments_succeeded_sum": 3370041300,
+    "quarantine_count": 50
+  },
+  "identical": true
+}

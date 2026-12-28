@@ -1,0 +1,211 @@
+{
+  "generated_at": "2026-12-28T04:15:33.592987+00:00",
+  "bronze": {
+    "cdc_events_rows": 107022,
+    "by_table": [
+      {
+        "table_name": "customers",
+        "op": "c",
+        "events": 5697
+      },
+      {
+        "table_name": "customers",
+        "op": "d",
+        "events": 3
+      },
+      {
+        "table_name": "customers",
+        "op": "r",
+        "events": 32
+      },
+      {
+        "table_name": "customers",
+        "op": "u",
+        "events": 3562
+      },
+      {
+        "table_name": "invoices",
+        "op": "c",
+        "events": 19854
+      },
+      {
+        "table_name": "invoices",
+        "op": "r",
+        "events": 79
+      },
+      {
+        "table_name": "invoices",
+        "op": "u",
+        "events": 19073
+      },
+      {
+        "table_name": "payments",
+        "op": null,
+        "events": 5
+      },
+      {
+        "table_name": "payments",
+        "op": "c",
+        "events": 19854
+      },
+      {
+        "table_name": "payments",
+        "op": "r",
+        "events": 79
+      },
+      {
+        "table_name": "payments",
+        "op": "u",
+        "events": 18453
+      },
+      {
+        "table_name": "plans",
+        "op": "r",
+        "events": 4
+      },
+      {
+        "table_name": "plans",
+        "op": "u",
+        "events": 861
+      },
+      {
+        "table_name": "subscriptions",
+        "op": "c",
+        "events": 5699
+      },
+      {
+        "table_name": "subscriptions",
+        "op": "r",
+        "events": 32
+      },
+      {
+        "table_name": "subscriptions",
+        "op": "u",
+        "events": 13735
+      }
+    ]
+  },
+  "silver": {
+    "plans": 4,
+    "customers": 5279,
+    "subscriptions": 5282,
+    "invoices": 18337,
+    "payments": 18280,
+    "quarantine_events": 50,
+    "cdc_tombstones": 3,
+    "invoices_amount_cents_sum": 33102375700,
+    "payments_amount_cents_sum": 32947069100,
+    "payments_succeeded_amount_cents_sum": 31418486700
+  },
+  "gold": {
+    "dim_customer": 717,
+    "dim_plan": 4,
+    "dim_subscription_scd2": 945,
+    "dim_subscription_current": 720,
+    "fct_invoices": 2440,
+    "fct_payments": 2440,
+    "mart_mrr_daily": 4,
+    "mart_mrr_movements": 4,
+    "ml_churn_features": 214,
+    "mart_mrr_daily_rows": [
+      {
+        "metric_date": "2026-12-27",
+        "plan_id": "plan_enterprise",
+        "mrr_cents": 434848000,
+        "active_subscriptions": 53,
+        "past_due_mrr_cents": 1422400,
+        "past_due_subscriptions": 2
+      },
+      {
+        "metric_date": "2026-12-27",
+        "plan_id": "plan_growth",
+        "mrr_cents": 19151100,
+        "active_subscriptions": 103,
+        "past_due_mrr_cents": 147600,
+        "past_due_subscriptions": 5
+      },
+      {
+        "metric_date": "2026-12-27",
+        "plan_id": "plan_scale",
+        "mrr_cents": 61518500,
+        "active_subscriptions": 75,
+        "past_due_mrr_cents": 2562000,
+        "past_due_subscriptions": 5
+      },
+      {
+        "metric_date": "2026-12-27",
+        "plan_id": "plan_starter",
+        "mrr_cents": 4243800,
+        "active_subscriptions": 99,
+        "past_due_mrr_cents": 85800,
+        "past_due_subscriptions": 4
+      }
+    ]
+  },
+  "files": {
+    "local.bronze.cdc_events": {
+      "files": 3615,
+      "bytes": 36078584,
+      "avg_bytes": 9980.24,
+      "latest_snapshot_id": 1919690957228639599,
+      "latest_snapshot_at": "2026-12-28 04:07:23.395000"
+    },
+    "local.silver.customers": {
+      "files": 273,
+      "bytes": 1157817,
+      "avg_bytes": 4241.09,
+      "latest_snapshot_id": 2119478747432011594,
+      "latest_snapshot_at": "2026-12-28 04:07:22.851000"
+    },
+    "local.silver.subscriptions": {
+      "files": 1,
+      "bytes": 124958,
+      "avg_bytes": 124958.0,
+      "latest_snapshot_id": 7870333352954194766,
+      "latest_snapshot_at": "2026-12-28 04:07:25.556000"
+    },
+    "local.silver.invoices": {
+      "files": 1827,
+      "bytes": 6264732,
+      "avg_bytes": 3428.97,
+      "latest_snapshot_id": 1630116888073050837,
+      "latest_snapshot_at": "2026-12-28 03:52:57.941000"
+    },
+    "local.silver.payments": {
+      "files": 1945,
+      "bytes": 5906315,
+      "avg_bytes": 3036.67,
+      "latest_snapshot_id": 3302261877500767082,
+      "latest_snapshot_at": "2026-12-28 03:11:33.497000"
+    },
+    "local.silver.quarantine_events": {
+      "files": 1,
+      "bytes": 5860,
+      "avg_bytes": 5860.0,
+      "latest_snapshot_id": 6538453257738985378,
+      "latest_snapshot_at": "2026-12-27 17:48:25.011000"
+    }
+  },
+  "quarantine_by_reason": [
+    {
+      "error_reason": "missing_primary_key",
+      "events": 10
+    },
+    {
+      "error_reason": "negative_amount:amount_cents",
+      "events": 10
+    },
+    {
+      "error_reason": "invalid_enum:status",
+      "events": 10
+    },
+    {
+      "error_reason": "invalid_json",
+      "events": 10
+    },
+    {
+      "error_reason": "invalid_value:attempt_number",
+      "events": 10
+    }
+  ]
+}

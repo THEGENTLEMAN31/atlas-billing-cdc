@@ -1,0 +1,684 @@
+{
+  "scenario": "05_bronze_replay_idempotency_maintenance",
+  "generated_at": "2026-12-27T17:49:47Z",
+  "replay": {
+    "generated_at": "2026-12-27T17:47:33.365631",
+    "replayed_events": 13680,
+    "stats": {
+      "received": 13680,
+      "valid": 13655,
+      "quarantined": 25,
+      "ignored": 0
+    },
+    "before": {
+      "plans_count": 4,
+      "customers_count": 718,
+      "subscriptions_count": 721,
+      "invoices_count": 2448,
+      "payments_count": 2448,
+      "invoices_amount_cents_sum": 3482032900,
+      "payments_amount_cents_sum": 3482032900,
+      "payments_succeeded_sum": 3370041300,
+      "quarantine_count": 50
+    },
+    "after": {
+      "plans_count": 4,
+      "customers_count": 718,
+      "subscriptions_count": 721,
+      "invoices_count": 2448,
+      "payments_count": 2448,
+      "invoices_amount_cents_sum": 3482032900,
+      "payments_amount_cents_sum": 3482032900,
+      "payments_succeeded_sum": 3370041300,
+      "quarantine_count": 50
+    },
+    "identical": true
+  },
+  "optimize": {
+    "generated_at": "2026-12-27T17:48:08.791337+00:00",
+    "command": "optimize",
+    "results": [
+      {
+        "table": "local.bronze.cdc_events",
+        "before": {
+          "table": "local.bronze.cdc_events",
+          "file_count": 15,
+          "total_bytes": 1470593,
+          "avg_file_bytes": 98039.53333333334,
+          "row_count": 13680
+        },
+        "after": {
+          "table": "local.bronze.cdc_events",
+          "file_count": 1,
+          "total_bytes": 1376487,
+          "avg_file_bytes": 1376487.0,
+          "row_count": 13680
+        },
+        "rewritten_data_files_count": 15,
+        "added_data_files_count": 1,
+        "duration_ms": 2733.55,
+        "query_latency_before_ms": 261.38,
+        "query_latency_after_ms": 188.75,
+        "error": null
+      },
+      {
+        "table": "local.silver.customers",
+        "before": {
+          "table": "local.silver.customers",
+          "file_count": 1,
+          "total_bytes": 37349,
+          "avg_file_bytes": 37349.0,
+          "row_count": 718
+        },
+        "after": {
+          "table": "local.silver.customers",
+          "file_count": 1,
+          "total_bytes": 37349,
+          "avg_file_bytes": 37349.0,
+          "row_count": 718
+        },
+        "rewritten_data_files_count": 0,
+        "added_data_files_count": 0,
+        "duration_ms": 83.68,
+        "query_latency_before_ms": 176.76,
+        "query_latency_after_ms": 162.39,
+        "error": null
+      },
+      {
+        "table": "local.silver.plans",
+        "before": {
+          "table": "local.silver.plans",
+          "file_count": 1,
+          "total_bytes": 2845,
+          "avg_file_bytes": 2845.0,
+          "row_count": 4
+        },
+        "after": {
+          "table": "local.silver.plans",
+          "file_count": 1,
+          "total_bytes": 2845,
+          "avg_file_bytes": 2845.0,
+          "row_count": 4
+        },
+        "rewritten_data_files_count": 0,
+        "added_data_files_count": 0,
+        "duration_ms": 80.01,
+        "query_latency_before_ms": 138.46,
+        "query_latency_after_ms": 120.31,
+        "error": null
+      },
+      {
+        "table": "local.silver.subscriptions",
+        "before": {
+          "table": "local.silver.subscriptions",
+          "file_count": 1,
+          "total_bytes": 19754,
+          "avg_file_bytes": 19754.0,
+          "row_count": 721
+        },
+        "after": {
+          "table": "local.silver.subscriptions",
+          "file_count": 1,
+          "total_bytes": 19754,
+          "avg_file_bytes": 19754.0,
+          "row_count": 721
+        },
+        "rewritten_data_files_count": 0,
+        "added_data_files_count": 0,
+        "duration_ms": 60.18,
+        "query_latency_before_ms": 148.8,
+        "query_latency_after_ms": 139.22,
+        "error": null
+      },
+      {
+        "table": "local.silver.invoices",
+        "before": {
+          "table": "local.silver.invoices",
+          "file_count": 1,
+          "total_bytes": 52799,
+          "avg_file_bytes": 52799.0,
+          "row_count": 2448
+        },
+        "after": {
+          "table": "local.silver.invoices",
+          "file_count": 1,
+          "total_bytes": 52799,
+          "avg_file_bytes": 52799.0,
+          "row_count": 2448
+        },
+        "rewritten_data_files_count": 0,
+        "added_data_files_count": 0,
+        "duration_ms": 56.04,
+        "query_latency_before_ms": 111.95,
+        "query_latency_after_ms": 114.44,
+        "error": null
+      },
+      {
+        "table": "local.silver.payments",
+        "before": {
+          "table": "local.silver.payments",
+          "file_count": 1,
+          "total_bytes": 32728,
+          "avg_file_bytes": 32728.0,
+          "row_count": 2448
+        },
+        "after": {
+          "table": "local.silver.payments",
+          "file_count": 1,
+          "total_bytes": 32728,
+          "avg_file_bytes": 32728.0,
+          "row_count": 2448
+        },
+        "rewritten_data_files_count": 0,
+        "added_data_files_count": 0,
+        "duration_ms": 77.21,
+        "query_latency_before_ms": 132.03,
+        "query_latency_after_ms": 123.37,
+        "error": null
+      },
+      {
+        "table": "local.silver.quarantine_events",
+        "before": {
+          "table": "local.silver.quarantine_events",
+          "file_count": 4,
+          "total_bytes": 21016,
+          "avg_file_bytes": 5254.0,
+          "row_count": 50
+        },
+        "after": {
+          "table": "local.silver.quarantine_events",
+          "file_count": 1,
+          "total_bytes": 5860,
+          "avg_file_bytes": 5860.0,
+          "row_count": 50
+        },
+        "rewritten_data_files_count": 4,
+        "added_data_files_count": 1,
+        "duration_ms": 296.98,
+        "query_latency_before_ms": 114.81,
+        "query_latency_after_ms": 74.77,
+        "error": null
+      },
+      {
+        "table": "local.silver.cdc_tombstones",
+        "before": {
+          "table": "local.silver.cdc_tombstones",
+          "file_count": 1,
+          "total_bytes": 1656,
+          "avg_file_bytes": 1656.0,
+          "row_count": 3
+        },
+        "after": {
+          "table": "local.silver.cdc_tombstones",
+          "file_count": 1,
+          "total_bytes": 1656,
+          "avg_file_bytes": 1656.0,
+          "row_count": 3
+        },
+        "rewritten_data_files_count": 0,
+        "added_data_files_count": 0,
+        "duration_ms": 40.33,
+        "query_latency_before_ms": 74.3,
+        "query_latency_after_ms": 77.6,
+        "error": null
+      }
+    ]
+  },
+  "expire": {
+    "generated_at": "2026-12-27T17:48:30.059040+00:00",
+    "command": "expire",
+    "results": [
+      {
+        "table": "local.bronze.cdc_events",
+        "deleted_data_files_count": 358,
+        "deleted_manifest_files_count": 448,
+        "error": null
+      },
+      {
+        "table": "local.silver.customers",
+        "deleted_data_files_count": 314,
+        "deleted_manifest_files_count": 623,
+        "error": null
+      },
+      {
+        "table": "local.silver.plans",
+        "deleted_data_files_count": 59,
+        "deleted_manifest_files_count": 117,
+        "error": null
+      },
+      {
+        "table": "local.silver.subscriptions",
+        "deleted_data_files_count": 351,
+        "deleted_manifest_files_count": 701,
+        "error": null
+      },
+      {
+        "table": "local.silver.invoices",
+        "deleted_data_files_count": 350,
+        "deleted_manifest_files_count": 495,
+        "error": null
+      },
+      {
+        "table": "local.silver.payments",
+        "deleted_data_files_count": 354,
+        "deleted_manifest_files_count": 492,
+        "error": null
+      },
+      {
+        "table": "local.silver.quarantine_events",
+        "deleted_data_files_count": 0,
+        "deleted_manifest_files_count": 0,
+        "error": null
+      },
+      {
+        "table": "local.silver.cdc_tombstones",
+        "deleted_data_files_count": 0,
+        "deleted_manifest_files_count": 0,
+        "error": null
+      }
+    ]
+  },
+  "stats_before": {
+    "generated_at": "2026-12-27T17:47:08.407190+00:00",
+    "tables": [
+      {
+        "table": "local.bronze.cdc_events",
+        "file_count": 15,
+        "total_bytes": 1470593,
+        "avg_file_bytes": 98039.53333333334,
+        "row_count": 13680
+      },
+      {
+        "table": "local.silver.customers",
+        "file_count": 1,
+        "total_bytes": 37349,
+        "avg_file_bytes": 37349.0,
+        "row_count": 718
+      },
+      {
+        "table": "local.silver.plans",
+        "file_count": 1,
+        "total_bytes": 2845,
+        "avg_file_bytes": 2845.0,
+        "row_count": 4
+      },
+      {
+        "table": "local.silver.subscriptions",
+        "file_count": 1,
+        "total_bytes": 19754,
+        "avg_file_bytes": 19754.0,
+        "row_count": 721
+      },
+      {
+        "table": "local.silver.invoices",
+        "file_count": 1,
+        "total_bytes": 52799,
+        "avg_file_bytes": 52799.0,
+        "row_count": 2448
+      },
+      {
+        "table": "local.silver.payments",
+        "file_count": 1,
+        "total_bytes": 32728,
+        "avg_file_bytes": 32728.0,
+        "row_count": 2448
+      },
+      {
+        "table": "local.silver.quarantine_events",
+        "file_count": 4,
+        "total_bytes": 21016,
+        "avg_file_bytes": 5254.0,
+        "row_count": 50
+      },
+      {
+        "table": "local.silver.cdc_tombstones",
+        "file_count": 1,
+        "total_bytes": 1656,
+        "avg_file_bytes": 1656.0,
+        "row_count": 3
+      }
+    ]
+  },
+  "stats_after": {
+    "generated_at": "2026-12-27T17:49:36.793981+00:00",
+    "tables": [
+      {
+        "table": "local.bronze.cdc_events",
+        "file_count": 1,
+        "total_bytes": 1376487,
+        "avg_file_bytes": 1376487.0,
+        "row_count": 13680
+      },
+      {
+        "table": "local.silver.customers",
+        "file_count": 1,
+        "total_bytes": 37349,
+        "avg_file_bytes": 37349.0,
+        "row_count": 718
+      },
+      {
+        "table": "local.silver.plans",
+        "file_count": 1,
+        "total_bytes": 2845,
+        "avg_file_bytes": 2845.0,
+        "row_count": 4
+      },
+      {
+        "table": "local.silver.subscriptions",
+        "file_count": 1,
+        "total_bytes": 19754,
+        "avg_file_bytes": 19754.0,
+        "row_count": 721
+      },
+      {
+        "table": "local.silver.invoices",
+        "file_count": 1,
+        "total_bytes": 52799,
+        "avg_file_bytes": 52799.0,
+        "row_count": 2448
+      },
+      {
+        "table": "local.silver.payments",
+        "file_count": 1,
+        "total_bytes": 32728,
+        "avg_file_bytes": 32728.0,
+        "row_count": 2448
+      },
+      {
+        "table": "local.silver.quarantine_events",
+        "file_count": 1,
+        "total_bytes": 5860,
+        "avg_file_bytes": 5860.0,
+        "row_count": 50
+      },
+      {
+        "table": "local.silver.cdc_tombstones",
+        "file_count": 1,
+        "total_bytes": 1656,
+        "avg_file_bytes": 1656.0,
+        "row_count": 3
+      }
+    ]
+  },
+  "before": {
+    "generated_at": "2026-12-27T17:46:51.025591+00:00",
+    "bronze": {
+      "events": 13680,
+      "duplicate_extra_rows": 50,
+      "duplicate_groups": 22
+    },
+    "silver": {
+      "plans": 4,
+      "customers": 718,
+      "subscriptions": 721,
+      "invoices": 2448,
+      "payments": 2448,
+      "invoices_sum": 3482032900,
+      "payments_sum": 3482032900,
+      "payments_succeeded_sum": 3370041300,
+      "duplicate_pk_customers": 0,
+      "duplicate_pk_invoices": 0,
+      "tombstones": 3
+    },
+    "quarantine": {
+      "by_reason": {
+        "invalid_enum:status": 10,
+        "invalid_json": 10,
+        "invalid_value:attempt_number": 10,
+        "missing_primary_key": 10,
+        "negative_amount:amount_cents": 10
+      },
+      "total": 50
+    },
+    "schema": {
+      "customers_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "promo_code_non_null": 712,
+      "promo_code_sample": [
+        {
+          "customer_id": "cus_000001",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000002",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000004",
+          "promo_code": "PROMO-0000"
+        }
+      ]
+    },
+    "gold": {
+      "dim_plan": 4,
+      "dim_customer": 717,
+      "dim_subscription_scd2": 945,
+      "dim_subscription_current": 720,
+      "fct_invoices": 2440,
+      "fct_payments": 2440,
+      "mart_mrr_daily": 4,
+      "mart_mrr_movements": 4,
+      "ml_churn_features": 214,
+      "dim_customer_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "dim_customer_promo_code_non_null": 712,
+      "latest_mrr": {
+        "metric_date": "2026-12-27",
+        "mrr_cents": 519761400,
+        "past_due_mrr_cents": 4217800,
+        "active_subscriptions": 330
+      }
+    }
+  },
+  "after_replay": {
+    "generated_at": "2026-12-27T17:47:50.131387+00:00",
+    "bronze": {
+      "events": 13680,
+      "duplicate_extra_rows": 50,
+      "duplicate_groups": 22
+    },
+    "silver": {
+      "plans": 4,
+      "customers": 718,
+      "subscriptions": 721,
+      "invoices": 2448,
+      "payments": 2448,
+      "invoices_sum": 3482032900,
+      "payments_sum": 3482032900,
+      "payments_succeeded_sum": 3370041300,
+      "duplicate_pk_customers": 0,
+      "duplicate_pk_invoices": 0,
+      "tombstones": 3
+    },
+    "quarantine": {
+      "by_reason": {
+        "invalid_enum:status": 10,
+        "invalid_json": 10,
+        "invalid_value:attempt_number": 10,
+        "missing_primary_key": 10,
+        "negative_amount:amount_cents": 10
+      },
+      "total": 50
+    },
+    "schema": {
+      "customers_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "promo_code_non_null": 712,
+      "promo_code_sample": [
+        {
+          "customer_id": "cus_000001",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000002",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000004",
+          "promo_code": "PROMO-0000"
+        }
+      ]
+    },
+    "gold": {
+      "dim_plan": 4,
+      "dim_customer": 717,
+      "dim_subscription_scd2": 945,
+      "dim_subscription_current": 720,
+      "fct_invoices": 2440,
+      "fct_payments": 2440,
+      "mart_mrr_daily": 4,
+      "mart_mrr_movements": 4,
+      "ml_churn_features": 214,
+      "dim_customer_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "dim_customer_promo_code_non_null": 712,
+      "latest_mrr": {
+        "metric_date": "2026-12-27",
+        "mrr_cents": 519761400,
+        "past_due_mrr_cents": 4217800,
+        "active_subscriptions": 330
+      }
+    }
+  },
+  "after_maintenance": {
+    "generated_at": "2026-12-27T17:49:19.371938+00:00",
+    "bronze": {
+      "events": 13680,
+      "duplicate_extra_rows": 50,
+      "duplicate_groups": 22
+    },
+    "silver": {
+      "plans": 4,
+      "customers": 718,
+      "subscriptions": 721,
+      "invoices": 2448,
+      "payments": 2448,
+      "invoices_sum": 3482032900,
+      "payments_sum": 3482032900,
+      "payments_succeeded_sum": 3370041300,
+      "duplicate_pk_customers": 0,
+      "duplicate_pk_invoices": 0,
+      "tombstones": 3
+    },
+    "quarantine": {
+      "by_reason": {
+        "invalid_enum:status": 10,
+        "invalid_json": 10,
+        "invalid_value:attempt_number": 10,
+        "missing_primary_key": 10,
+        "negative_amount:amount_cents": 10
+      },
+      "total": 50
+    },
+    "schema": {
+      "customers_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "promo_code_non_null": 712,
+      "promo_code_sample": [
+        {
+          "customer_id": "cus_000001",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000002",
+          "promo_code": "PROMO-0000"
+        },
+        {
+          "customer_id": "cus_000004",
+          "promo_code": "PROMO-0000"
+        }
+      ]
+    },
+    "gold": {
+      "dim_plan": 4,
+      "dim_customer": 717,
+      "dim_subscription_scd2": 945,
+      "dim_subscription_current": 720,
+      "fct_invoices": 2440,
+      "fct_payments": 2440,
+      "mart_mrr_daily": 4,
+      "mart_mrr_movements": 4,
+      "ml_churn_features": 214,
+      "dim_customer_columns": [
+        "customer_id",
+        "email_hash",
+        "country",
+        "segment",
+        "created_at",
+        "updated_at",
+        "source_ts_ms",
+        "lsn",
+        "ingested_at",
+        "promo_code"
+      ],
+      "dim_customer_promo_code_non_null": 712,
+      "latest_mrr": {
+        "metric_date": "2026-12-27",
+        "mrr_cents": 519761400,
+        "past_due_mrr_cents": 4217800,
+        "active_subscriptions": 330
+      }
+    }
+  },
+  "result": {
+    "replayed_events": 13680,
+    "replay_identical": true,
+    "silver_unchanged_after_replay": true,
+    "silver_unchanged_after_maintenance": true,
+    "compaction_tables": 8,
+    "compaction_rewritten_files": 19,
+    "compaction_duration_ms_total": 3427.98,
+    "expired_tables": 8,
+    "expired_data_files": 1786
+  }
+}

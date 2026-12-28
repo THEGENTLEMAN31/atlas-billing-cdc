@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-12-27T17:47:08.407190+00:00",
+  "tables": [
+    {
+      "table": "local.bronze.cdc_events",
+      "file_count": 15,
+      "total_bytes": 1470593,
+      "avg_file_bytes": 98039.53333333334,
+      "row_count": 13680
+    },
+    {
+      "table": "local.silver.customers",
+      "file_count": 1,
+      "total_bytes": 37349,
+      "avg_file_bytes": 37349.0,
+      "row_count": 718
+    },
+    {
+      "table": "local.silver.plans",
+      "file_count": 1,
+      "total_bytes": 2845,
+      "avg_file_bytes": 2845.0,
+      "row_count": 4
+    },
+    {
+      "table": "local.silver.subscriptions",
+      "file_count": 1,
+      "total_bytes": 19754,
+      "avg_file_bytes": 19754.0,
+      "row_count": 721
+    },
+    {
+      "table": "local.silver.invoices",
+      "file_count": 1,
+      "total_bytes": 52799,
+      "avg_file_bytes": 52799.0,
+      "row_count": 2448
+    },
+    {
+      "table": "local.silver.payments",
+      "file_count": 1,
+      "total_bytes": 32728,
+      "avg_file_bytes": 32728.0,
+      "row_count": 2448
+    },
+    {
+      "table": "local.silver.quarantine_events",
+      "file_count": 4,
+      "total_bytes": 21016,
+      "avg_file_bytes": 5254.0,
+      "row_count": 50
+    },
+    {
+      "table": "local.silver.cdc_tombstones",
+      "file_count": 1,
+      "total_bytes": 1656,
+      "avg_file_bytes": 1656.0,
+      "row_count": 3
+    }
+  ]
+}
