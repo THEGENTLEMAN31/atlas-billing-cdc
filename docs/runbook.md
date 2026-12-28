@@ -242,6 +242,29 @@ aws logs describe-log-groups --query 'logGroups[?starts_with(logGroupName,`/ecs/
 aws iam list-roles --query 'Roles[?starts_with(RoleName,`atlas-billing-cdc`) || RoleName==`dms-vpc-role` || RoleName==`dms-cloudwatch-logs-role`].RoleName' --output text
 ```
 
-Nettoyer les résiduels éventuels (rôles DMS account-level s'ils ne sont plus utilisés,
-log groups, paramètres SSM, images ECR restantes) puis mettre à jour
+Nettoyer les résiduels éventuels puis mettre à jour
+`docs/evidence/aws-cleanup.json`. Cas rencontrés en pratique :
+
+- **`DeleteWorkGroup` → `WorkGroup atlas-billing-wg is not empty`** : supprimer le
+  workgroup avec
+  `aws athena delete-work-group --work-group atlas-billing-wg --recursive-delete-option`
+  puis relancer `terraform destroy` sur `02-runtime` (le state se resynchronise).
+- **Bases Glue non vides** : supprimer les tables (`aws glue delete-table`) avant
+  `terraform destroy` sur `01-foundation`.
+- **Règle EventBridge managée**
+  `StepFunctionsGetEventsForECSTaskRule` (créée par `ecs:runTask.sync`) :
+  `aws events remove-targets --rule StepFunctionsGetEventsForECSTaskRule \
+  --ids StepFunctionsGetEventsForECSTaskRule-Id --force` puis
+  `aws events delete-rule --name StepFunctionsGetEventsForECSTaskRule --force`.
+- **Log groups hors Terraform** : `dms-tasks-atlas-billing-cdc-dms`,
+  `/aws-glue/jobs/output`, `/aws-glue/jobs/error`, `/aws-glue/jobs/logs-v2`
+  (à supprimer via `aws logs delete-log-group`). Le log group
+  `/ecs/atlas-billing-cdc-dbt` est détruit par Terraform.
+- **Rôles DMS account-level** `dms-vpc-role` / `dms-cloudwatch-logs-role` :
+  créés et détruits par `02-runtime` ; vérifier leur absence.
+- Vérifier enfin que les budgets/IAM/buckets préexistants hors projet n'ont pas été
+  modifiés.
+
+Résultat final du projet (2026-12-28) : les 27 familles de ressources vérifiées
+retournent des listes vides, `all_project_resources_removed=true` dans
 `docs/evidence/aws-cleanup.json`.

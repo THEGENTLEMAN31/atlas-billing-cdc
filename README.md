@@ -87,6 +87,15 @@ cd ../02-runtime && terraform init
 terraform apply -auto-approve -var "admin_cidr=$(curl -s https://ifconfig.me)/32"
 ```
 
+Validation AWS de bout en bout (`docs/evidence/aws-validation.json`) :
+- DMS full load 100 % (5/5 tables), Parquet complets, Glue Bronze/Silver
+  `SUCCEEDED` ; Athena Bronze `47 203` événements, Silver = RDS (4 plans,
+  5 275 customers, 5 278 subscriptions, 18 323 invoices, 18 323 payments) ;
+- Step Functions `atlas-billing-cdc-pipeline` `SUCCEEDED` en 589 s :
+  Glue Bronze → Glue Silver → ECS Fargate dbt-athena (`snapshot` 1/1,
+  `run` 12/12, `test` 41/41), tables Gold Iceberg dans `atlas_gold`, sommes
+  factures/paiements identiques à RDS (`33 050 982 800` centimes).
+
 Opérations (DMS, Glue, ECS/dbt-athena, Step Functions) et procédure de
 destruction complète : voir [docs/runbook.md](docs/runbook.md).
 Toutes les ressources AWS sont supprimées en fin de démonstration ; l'état

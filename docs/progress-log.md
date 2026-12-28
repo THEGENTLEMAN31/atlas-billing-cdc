@@ -104,5 +104,20 @@ Chronologie des travaux, incidents et décisions. Les preuves chiffrées sont da
 - `make evidence` et `make time-travel` rejoués : `local-metrics.json`,
   `local-evidence.json`, `local-time-travel.json` à jour (stack locale
   toujours saine, Dagster `1.13.35` répond, `make test` 13/13 OK).
-- Prochaine étape : destruction complète de la cible AWS et vérification
-  CLI, consignée dans `docs/evidence/aws-cleanup.json`.
+- **Destruction complète de la cible AWS** :
+  - `terraform destroy` sur `02-runtime` : première tentative bloquée par
+    `WorkGroup atlas-billing-wg is not empty` (exécutions/named queries
+    persistantes) ; suppression du workgroup avec
+    `aws athena delete-work-group --recursive-delete-option`, puis destroy
+    `02-runtime` OK (0 ressource restante dans l'état) ;
+  - suppression des 21 tables Glue, puis `terraform destroy` sur
+    `01-foundation` OK (24 ressources détruites, buckets vidés) ;
+  - nettoyage des résiduels hors Terraform : règle EventBridge managée
+    `StepFunctionsGetEventsForECSTaskRule` (créée par l'orchestration `.sync`)
+    et log groups `/aws-glue/jobs/{error,logs-v2,output}` +
+    `dms-tasks-atlas-billing-cdc-dms` ;
+  - vérification AWS CLI complète (27 familles de ressources) : **tout est
+    vide** (`all_project_resources_removed=true` dans
+    `docs/evidence/aws-cleanup.json`). Les budgets préexistants
+    (`My Monthly Cost Budget`, `terraform budget`) n'ont pas été modifiés.
+- Commit final et push GitHub.

@@ -1,0 +1,66 @@
+{
+  "generated_at_utc": "2026-12-28T04:51:25Z",
+  "account_id": "948897434581",
+  "region": "eu-west-3",
+  "destroy": {
+    "runtime": {
+      "first_attempt_exit_code": 1,
+      "first_attempt_error": "deleting Athena WorkGroup (atlas-billing-wg): WorkGroup atlas-billing-wg is not empty",
+      "remediation": "aws athena delete-work-group --work-group atlas-billing-wg --recursive-delete-option",
+      "second_attempt_exit_code": 0,
+      "second_attempt_resources_destroyed": 0
+    },
+    "foundation": {
+      "pre_step": "deleted the 21 Glue tables in atlas_bronze/atlas_silver/atlas_gold",
+      "exit_code": 0,
+      "resources_destroyed": 24
+    }
+  },
+  "manual_residual_cleanup": {
+    "athena_workgroup": "atlas-billing-wg deleted with recursive-delete-option",
+    "glue_tables_deleted": 21,
+    "eventbridge_rule": "StepFunctionsGetEventsForECSTaskRule (managed by states.amazonaws.com) targets force-removed then rule deleted",
+    "cloudwatch_log_groups_deleted": [
+      "/aws-glue/jobs/error",
+      "/aws-glue/jobs/logs-v2",
+      "/aws-glue/jobs/output",
+      "dms-tasks-atlas-billing-cdc-dms"
+    ]
+  },
+  "pre_existing_untouched": {
+    "budgets": [
+      "My Monthly Cost Budget",
+      "terraform budget"
+    ]
+  },
+  "verification": {
+    "s3_buckets": [],
+    "glue_databases": [],
+    "glue_jobs": [],
+    "rds_instances": [],
+    "rds_snapshots": [],
+    "rds_subnet_groups": [],
+    "rds_parameter_groups": [],
+    "dms_instances": [],
+    "dms_tasks": [],
+    "dms_endpoints": [],
+    "dms_subnet_groups": [],
+    "ecs_clusters": [],
+    "ecs_task_definitions": [],
+    "ecr_repositories": [],
+    "stepfunctions_state_machines": [],
+    "scheduler_schedules": [],
+    "eventbridge_rules": [],
+    "athena_workgroups": [],
+    "security_groups": [],
+    "network_interfaces": [],
+    "iam_roles": [],
+    "iam_local_policies": [],
+    "iam_instance_profiles": [],
+    "cloudwatch_log_groups": [],
+    "lambda_functions": [],
+    "ssm_parameters": [],
+    "secretsmanager_secrets": []
+  },
+  "all_project_resources_removed": true
+}
