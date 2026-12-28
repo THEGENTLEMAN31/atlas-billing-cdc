@@ -1,0 +1,24 @@
+layout: sequence
+
+title: "Exécution Step Functions validée — 589 s de bout en bout" {
+  shape: text
+  near: top-center
+  style.font-size: 24
+  style.bold: true
+}
+
+sfn: "Step Functions\natlas-billing-cdc-pipeline"
+bronze: "Glue Bronze\njr_9654b394…"
+silver: "Glue Silver\njr_60959b77…"
+ecs: "ECS Fargate\ndbt-athena"
+athena: "Athena + Glue Catalog\natlas_gold"
+
+sfn -> bronze: "StartJobRun"
+bronze -> sfn: "SUCCEEDED · 119 s"
+sfn -> silver: "StartJobRun"
+silver -> sfn: "SUCCEEDED · 135 s"
+sfn -> ecs: "RunTask .sync (attente du conteneur)"
+ecs -> athena: "dbt snapshot · run · test"
+athena -> ecs: "PASS=1 / 12 / 41 · 0 erreur"
+ecs -> sfn: "exit code 0 · task 92cae7e5…"
+sfn -> sfn: "Execution SUCCEEDED · 589 s"

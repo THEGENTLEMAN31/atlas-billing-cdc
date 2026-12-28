@@ -121,3 +121,7 @@ Chronologie des travaux, incidents et décisions. Les preuves chiffrées sont da
     `docs/evidence/aws-cleanup.json`). Les budgets préexistants
     (`My Monthly Cost Budget`, `terraform budget`) n'ont pas été modifiés.
 - Commit final et push GitHub.
+- **README enrichi** : refonte complète (résultats vérifiés, architecture, démarrage,
+  commandes, modèle de données, chaos, AWS, décisions, limites), ajout des 4 schémas de
+  référence fournis dans `docs/assets/` et de 4 diagrammes D2 générés dans
+  `docs/diagrams/` (architecture locale, flux médallion, cible AWS, séquence Step Functions).

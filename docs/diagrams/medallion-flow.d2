@@ -1,0 +1,100 @@
+direction: down
+
+title: "Du WAL PostgreSQL aux données Gold — architecture médallion" {
+  shape: text
+  near: top-center
+  style.font-size: 28
+  style.bold: true
+}
+
+classes: {
+  src: {style.fill: "#EAF2FF"; style.stroke: "#2563EB"; style.stroke-width: 2; style.border-radius: 8}
+  bronze: {style.fill: "#FFF1E6"; style.stroke: "#C2410C"; style.stroke-width: 2; style.border-radius: 10}
+  silver: {style.fill: "#EAF2FF"; style.stroke: "#1D4ED8"; style.stroke-width: 2; style.border-radius: 10}
+  gold: {style.fill: "#FEF3C7"; style.stroke: "#B45309"; style.stroke-width: 2; style.border-radius: 10}
+  side: {style.fill: "#F8FAFC"; style.stroke: "#64748B"; style.stroke-width: 1.5; style.border-radius: 8}
+  ml: {style.fill: "#E7F8F0"; style.stroke: "#059669"; style.stroke-width: 2; style.border-radius: 10}
+  ops: {style.fill: "#FCE7F3"; style.stroke: "#DB2777"; style.stroke-width: 1.5; style.border-radius: 8}
+  db: {shape: cylinder}
+  store: {shape: stored-data}
+}
+
+ingest: "Ingestion CDC" {
+  direction: right
+  source: "PostgreSQL 16 — OLTP\nplans · customers · subscriptions\ninvoices · payments" {class: src; shape: cylinder}
+  envelope: "Enveloppe CDC\nDebezium (local) / DMS (AWS)\nbefore · after · op · lsn · ts_ms" {class: src}
+  source -> envelope: "WAL / logical replication"
+}
+
+bronze: |md
+  # 1 · BRONZE — archive immuable
+
+  **`local.bronze.cdc_events`** (Iceberg v2, partition par jour)
+
+  - Toutes les enveloppes brutes, sans filtre
+  - Doublons et poison pills **conservés**
+  - Checkpoint streaming indépendant
+  - Source de vérité pour **replay** et audit
+  - En AWS : Parquet S3 brut → Glue Bronze
+|
+bronze.class: bronze
+bronze.width: 660
+
+silver: |md
+  # 2 · SILVER — état courant fiable
+
+  **`local.silver.<table>`** (Iceberg, `MERGE INTO`)
+
+  - Validation typée → **quarantaine** motivée
+  - Déduplication par PK et ordre `(source_ts_ms, lsn)`
+  - Événements tardifs sans régression
+  - `op=d` → **tombstone** + suppression RGPD
+  - Schéma évolutif (`ALTER TABLE ADD COLUMNS`)
+  - Rejets techniques et métier non bloquants
+|
+silver.class: silver
+silver.width: 660
+
+gold: |md
+  # 3 · GOLD — modèles métier dbt
+
+  **`local.gold.*`** (8 tables Iceberg)
+
+  - 5 vues staging → 7 tables marts
+  - `dim_plan`, `dim_customer`, `dim_subscription_current`
+  - `dim_subscription_scd2` (snapshot SCD2)
+  - `fct_invoices`, `fct_payments`
+  - `mart_mrr_daily`, `mart_mrr_movements`
+  - **41 tests dbt** (schéma + invariants métier)
+|
+gold.class: gold
+gold.width: 660
+
+ml: |md
+  # 4 · ML sans fuite
+
+  **`local.gold.ml_churn_features`**
+
+  - Features lues au snapshot **s0** (Iceberg Time Travel)
+  - Label churn observé à **J0**
+  - 720 clients, aucune fuite temporelle
+  - En AWS : équivalent Athena / Gold
+|
+ml.class: ml
+ml.width: 660
+
+quarantine: "Quarantaine\n`silver.quarantine_events`\nraison normalisée + idempotence\n(topic, partition, offset)" {class: side; shape: stored-data}
+tombstones: "Tombstones RGPD\n`silver.cdc_tombstones`\naudit des suppressions `op=d`" {class: side; shape: stored-data}
+maintenance: "Maintenance Iceberg\n`optimize` binpack · `expire` snapshots\n`replay` Bronze → Silver idempotent" {class: ops}
+dagster: "Dagster\norchestration batch\nGold · ML · maintenance" {class: ops}
+
+ingest.envelope -> bronze: "append"
+bronze -> silver: "validation + dédup\n+ MERGE INTO"
+silver -> gold: "dbt staging → marts\nsnapshot SCD2"
+gold -> ml: "Time Travel"
+silver -> quarantine: "rejets"
+silver -> tombstones: "op=d"
+maintenance -> bronze: "compacte / purge"
+maintenance -> silver: "compacte / purge"
+dagster -> maintenance: "déclenche"
+dagster -> gold: "dbt build"

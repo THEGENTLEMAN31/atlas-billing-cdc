@@ -1,0 +1,73 @@
+direction: right
+
+title: "Atlas Billing CDC — stack locale 100 % Docker Compose" {
+  shape: text
+  near: top-center
+  style.font-size: 28
+  style.bold: true
+}
+
+classes: {
+  source: {style.fill: "#EAF2FF"; style.stroke: "#2563EB"; style.stroke-width: 2; style.border-radius: 8}
+  cdc: {style.fill: "#FFF4E5"; style.stroke: "#D97706"; style.stroke-width: 2; style.border-radius: 8}
+  compute: {style.fill: "#FEF9C3"; style.stroke: "#CA8A04"; style.stroke-width: 2; style.border-radius: 8}
+  lake: {style.fill: "#E7F8F0"; style.stroke: "#059669"; style.stroke-width: 2; style.border-radius: 8}
+  batch: {style.fill: "#F3E8FF"; style.stroke: "#7C3AED"; style.stroke-width: 2; style.border-radius: 8}
+  orch: {style.fill: "#FCE7F3"; style.stroke: "#DB2777"; style.stroke-width: 2; style.border-radius: 8}
+  store: {shape: stored-data}
+  db: {shape: cylinder}
+  queue: {shape: queue}
+  group: {style.fill: "#FFFFFF"; style.stroke: "#CBD5E1"; style.stroke-width: 1.5; style.border-radius: 12; style.font-color: "#334155"; style.bold: true}
+}
+
+oltp: "Source OLTP" {
+  class: group
+  gen: "Générateur SaaS déterministe\n(seed 42, steady / burst)" {class: source}
+  pg: "PostgreSQL 16\n5 tables métier + publication" {class: source; shape: cylinder}
+  gen -> pg: "mutations"
+}
+
+cdc: "Capture CDC" {
+  class: group
+  debezium: "Debezium 2.7.3\nKafka Connect" {class: cdc}
+  kafka: "Kafka KRaft 3.8.1\ntopics saas.public.*" {class: cdc; shape: queue}
+  debezium -> kafka: "enveloppes before/after/op/lsn"
+}
+
+streaming: "Spark Structured Streaming" {
+  class: group
+  bronze_job: "Job Bronze\ncheckpoint dédié" {class: compute}
+  silver_job: "Job Silver\ncheckpoint dédié" {class: compute}
+}
+
+lakehouse: "Lakehouse local — MinIO + Iceberg REST 1.6.0" {
+  class: group
+  bronze: "local.bronze.cdc_events\nIceberg v2 · partition jour" {class: lake; shape: stored-data}
+  silver: "local.silver.*\n5 tables métier + quarantaine\n+ tombstones" {class: lake; shape: stored-data}
+  gold: "local.gold.*\n8 tables dbt + ml_churn_features" {class: lake; shape: stored-data}
+  ml: "ml_churn_features\nTime Travel s0 → J0" {class: lake; shape: stored-data}
+}
+
+batch: "Batch, ML & maintenance" {
+  class: group
+  dbt: "dbt 1.9.11 (dbt-spark)\n5 staging · 7 marts · snapshot SCD2\n41 tests" {class: batch}
+  maint: "Maintenance Iceberg\ndbt build · optimize · expire · replay" {class: batch}
+}
+
+orch: "Orchestration" {
+  class: group
+  dagster: "Dagster 1.13\nwebserver + daemon\njobs horaires (désactivés)" {class: orch}
+}
+
+oltp.pg -> cdc.debezium: "logical replication\n(publication explicite)"
+cdc.kafka -> streaming.bronze_job: "archive brute"
+cdc.kafka -> streaming.silver_job: "validation & MERGE"
+streaming.bronze_job -> lakehouse.bronze: "append-only"
+streaming.silver_job -> lakehouse.silver: "MERGE INTO\nquarantaine · tombstones"
+lakehouse.silver -> batch.dbt: "staging"
+batch.dbt -> lakehouse.gold: "marts + SCD2"
+lakehouse.silver -> lakehouse.ml: "Time Travel"
+orch.dagster -> batch.dbt: "gold_refresh_job"
+orch.dagster -> batch.maint: "maintenance_job"
+batch.maint -> lakehouse.bronze: "binpack / expire"
+batch.maint -> lakehouse.silver: "binpack / expire"

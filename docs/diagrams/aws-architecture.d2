@@ -1,0 +1,55 @@
+vars: {
+  d2-config: {
+    layout-engine: tala
+  }
+}
+
+layout: grid
+
+title: "Atlas Billing CDC — cible AWS serverless (compte 948897434581 · eu-west-3)" {
+  shape: text
+  near: top-center
+  style.font-size: 28
+  style.bold: true
+}
+
+classes: {
+  data: {style.fill: "#EAF2FF"; style.stroke: "#2563EB"; style.stroke-width: 2; style.border-radius: 8}
+  lake: {style.fill: "#E7F8F0"; style.stroke: "#059669"; style.stroke-width: 2; style.border-radius: 8}
+  serve: {style.fill: "#FEF3C7"; style.stroke: "#B45309"; style.stroke-width: 2; style.border-radius: 8}
+  orch: {style.fill: "#F3E8FF"; style.stroke: "#7C3AED"; style.stroke-width: 2; style.border-radius: 8}
+  ops: {style.fill: "#F8FAFC"; style.stroke: "#64748B"; style.stroke-width: 1.5; style.border-radius: 8}
+}
+
+layout.map: |
+  rds dms raw bronze
+  gold ecs athena silver
+  logs sfn scheduler catalog
+|
+
+rds: "RDS PostgreSQL 16\ndb.t4g.micro · logical replication\nconfigs/postgres/init_aws.sql" {class: data; shape: cylinder}
+dms: "DMS full-load-and-cdc\ndms.t3.large · engine 3.6.1\nSupportLobs=false · 1 sous-tâche" {class: data}
+raw: "S3 raw\nParquet CDC ≤ 64 Mo/fichier\ncolonnes texte en varchar(n)" {class: data; shape: stored-data}
+bronze: "Glue 5.0 · Bronze\njob atlas-billing-cdc-bronze\nLSN synthétique élargi" {class: lake}
+silver: "Glue 5.0 · Silver\njob atlas-billing-cdc-silver\nvalidation · MERGE · tombstones" {class: lake}
+athena: "Athena\nworkgroup atlas-billing-wg\nSQL sur Silver / Gold" {class: serve}
+ecs: "ECS Fargate · dbt-athena\nimage ECR atlas-billing-cdc-dbt\nsnapshot → run → test" {class: serve}
+gold: "Gold Iceberg — atlas_gold\ndim_* · fct_* · mart_*\n8 tables écrites par dbt-athena" {class: lake; shape: stored-data}
+catalog: "Glue Data Catalog\natlas_bronze · atlas_silver · atlas_gold\nmétadonnées Iceberg" {class: lake; shape: cylinder}
+sfn: "Step Functions\natlas-billing-cdc-pipeline\norchestre Bronze → Silver → ECS" {class: orch}
+scheduler: "EventBridge Scheduler\natlas-billing-cdc-hourly\nDISABLED" {class: orch}
+logs: "CloudWatch Logs\njobs Glue · task ECS\nexécution complète : 589 s" {class: ops}
+
+rds -> dms: "slot logique"
+dms -> raw: "full load 100 % + CDC"
+raw -> bronze: "lit le Parquet"
+bronze -> silver: "données Bronze"
+silver -> athena: "tables Silver"
+athena -> ecs: "requêtes Iceberg"
+ecs -> gold: "CREATE / MERGE"
+silver -> catalog: "métadonnées"
+scheduler -> sfn: "déclenche (désactivé)" {
+  style.stroke-dash: 4
+}
+sfn -> ecs: "RunTask .sync"
+ecs -> logs: "logs"
