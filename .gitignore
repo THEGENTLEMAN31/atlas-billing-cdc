@@ -16,6 +16,8 @@ __pycache__/
 dbt_project/target/
 dbt_project/logs/
 dbt_project/dbt_packages/
+dbt_project/metastore_db/
+dbt_project/derby.log
 
 # Terraform
 **/.terraform/
@@ -44,4 +46,5 @@ dbt_project/.user.yml
 # Misc
 .DS_Store
 *.log
+!docs/evidence/*.log
 /tmp/

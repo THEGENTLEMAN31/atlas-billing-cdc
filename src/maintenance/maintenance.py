@@ -51,7 +51,7 @@ def table_stats(spark, table: str) -> dict[str, Any]:
 
 def timed_count(spark, table: str) -> dict[str, Any]:
     t0 = time.perf_counter()
-    spark.sql(f"SELECT count(*) AS c, count(DISTINCT 1) AS d FROM {table}").collect()
+    spark.sql(f"SELECT count(*) AS c FROM {table}").collect()
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     return {"table": table, "query_ms": round(elapsed_ms, 2)}
 

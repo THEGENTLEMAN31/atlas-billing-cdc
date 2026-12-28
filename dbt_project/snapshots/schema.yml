@@ -1,0 +1,16 @@
+version: 2
+
+snapshots:
+  - name: dim_subscription_scd2
+    description: "dbt snapshot of Silver subscriptions (SCD Type 2 with dbt_valid_from/to)."
+    columns:
+      - name: dbt_scd_id
+        tests: [unique, not_null]
+      - name: subscription_id
+        tests: [not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['trial', 'active', 'past_due', 'canceled']
+

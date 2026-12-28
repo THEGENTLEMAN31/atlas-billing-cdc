@@ -2,6 +2,14 @@ FROM apache/spark:3.5.10-python3
 
 USER root
 
+# Use OpenJDK 17 instead of the image's Temurin 11.0.33: the latter crashed
+# repeatedly inside HotSpot/compiled Iceberg-Netty code during local runs.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends openjdk-17-jre-headless && \
+    rm -rf /var/lib/apt/lists/*
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
 ARG ICEBERG_VERSION=1.6.0
 ARG SPARK_MINOR=3.5.10
 ARG KAFKA_CLIENTS_VERSION=3.4.1
@@ -23,16 +31,22 @@ RUN set -eux; \
       ${MAVEN}/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar; \
     ls -lh /opt/spark/jars/iceberg* /opt/spark/jars/*kafka* /opt/spark/jars/commons-pool2*
 
-# dbt-spark (session method) + pyspark for the dbt-runner / maintenance container.
+# dbt-spark (session method) reuses pyspark bundled in /opt/spark/python.
+# pytest is used for unit tests inside the dbt-runner image.
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir \
       "dbt-core==1.9.11" \
-      "dbt-spark[session]==1.9.3" \
-      "pyspark==3.5.3"
+      "dbt-spark==1.9.3" \
+      "pytest==8.3.4"
+
+# dbt-spark (session method) reuses pyspark bundled in /opt/spark/python; expose
+# the bundled py4j zip and a `python` alias for `docker compose exec` commands.
+RUN ln -sf /usr/bin/python3 /usr/local/bin/python && \
+    echo "/opt/spark/python/lib/py4j-0.10.9.7-src.zip" > /usr/local/lib/python3.10/dist-packages/spark_py4j.pth
 
 # Default Spark configuration used by dbt-spark `session` connections and any
 # interactive spark-submit. Values target the Docker Compose network.
-RUN cat > /opt/spark/conf/spark-defaults.conf <<'EOF'
+RUN mkdir -p /opt/spark/conf && cat > /opt/spark/conf/spark-defaults.conf <<'EOF'
 spark.master                                         local[2]
 spark.sql.extensions                                 org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
 spark.sql.catalog.local                              org.apache.iceberg.spark.SparkCatalog

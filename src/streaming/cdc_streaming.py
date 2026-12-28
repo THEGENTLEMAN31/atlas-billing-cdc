@@ -38,6 +38,9 @@ logging.basicConfig(
 log = logging.getLogger("atlas.streaming")
 
 CATALOG = os.getenv("ICEBERG_CATALOG_NAME", "local")
+BRONZE_NS = os.getenv("ICEBERG_BRONZE_NAMESPACE", "bronze")
+SILVER_NS = os.getenv("ICEBERG_SILVER_NAMESPACE", "silver")
+GOLD_NS = os.getenv("ICEBERG_GOLD_NAMESPACE", "gold")
 REST_URI = os.getenv("ICEBERG_REST_URI", "http://iceberg-rest:8181")
 WAREHOUSE = os.getenv("ICEBERG_WAREHOUSE", "s3://warehouse/")
 S3_ENDPOINT = os.getenv("S3_ENDPOINT_URL", "http://minio:9000")
@@ -50,9 +53,9 @@ SPARK_MASTER = os.getenv("SPARK_MASTER", "local[2]")
 TRIGGER_INTERVAL = os.getenv("STREAM_TRIGGER_INTERVAL", "10 seconds")
 CHECKPOINT_BASE = os.getenv("CHECKPOINT_BASE", "/opt/checkpoints")
 
-BRONZE_TABLE = f"{CATALOG}.bronze.cdc_events"
-QUARANTINE_TABLE = f"{CATALOG}.silver.quarantine_events"
-TOMBSTONE_TABLE = f"{CATALOG}.silver.cdc_tombstones"
+BRONZE_TABLE = f"{CATALOG}.{BRONZE_NS}.cdc_events"
+QUARANTINE_TABLE = f"{CATALOG}.{SILVER_NS}.quarantine_events"
+TOMBSTONE_TABLE = f"{CATALOG}.{SILVER_NS}.cdc_tombstones"
 
 TABLES = ["plans", "customers", "subscriptions", "invoices", "payments"]
 PK_COL = {
@@ -181,6 +184,9 @@ def build_spark(app_name: str = "atlas-billing-cdc-streaming") -> SparkSession:
         .config(f"spark.sql.catalog.{CATALOG}.s3.access-key-id", S3_ACCESS_KEY)
         .config(f"spark.sql.catalog.{CATALOG}.s3.secret-access-key", S3_SECRET_KEY)
         .config(f"spark.sql.catalog.{CATALOG}.s3.region", AWS_REGION)
+        # REST catalog metadata cache defaults to 5 minutes, which makes long-lived
+        # Spark sessions (catch-up watcher, streaming) read stale snapshots.
+        .config(f"spark.sql.catalog.{CATALOG}.cache-enabled", "false")
         .config("spark.sql.defaultCatalog", CATALOG)
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.session.timeZone", "UTC")
@@ -201,7 +207,7 @@ def ddl_cols(schema: dict[str, str], extra_meta: bool = True) -> str:
 
 
 def ensure_tables(spark: SparkSession) -> None:
-    for ns in ("bronze", "silver", "gold"):
+    for ns in dict.fromkeys((BRONZE_NS, SILVER_NS, GOLD_NS)):
         spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {CATALOG}.{ns}")
     spark.sql(
         f"""
@@ -227,7 +233,7 @@ def ensure_tables(spark: SparkSession) -> None:
     for table, schema in SILVER_SCHEMAS.items():
         spark.sql(
             f"""
-            CREATE TABLE IF NOT EXISTS {CATALOG}.silver.{table} (
+            CREATE TABLE IF NOT EXISTS {CATALOG}.{SILVER_NS}.{table} (
                 {ddl_cols(schema)}
             ) USING iceberg
             TBLPROPERTIES ('format-version'='2', 'write.format.default'='parquet',
@@ -458,17 +464,24 @@ def records_to_df(spark: SparkSession, target: str, records: list[dict[str, Any]
 
 
 # --------------------------------------------------------------- merging
-def apply_table_batch(spark: SparkSession, table: str, events: list[dict[str, Any]], now: datetime) -> None:
-    target = f"{CATALOG}.silver.{table}"
+def select_latest_records(table: str, events: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Deterministic dedup inside a micro-batch: for each PK keep the record with
+    the highest (source_ts_ms, lsn). Input order does not matter."""
     pk = PK_COL[table]
-
-    # Deterministic dedup inside the microbatch: keep highest (source_ts_ms, lsn).
     latest: dict[str, dict[str, Any]] = {}
     for rec in events:
         key = str(rec[pk])
         cur = latest.get(key)
         if cur is None or (rec["source_ts_ms"], rec["lsn"]) >= (cur["source_ts_ms"], cur["lsn"]):
             latest[key] = rec
+    return latest
+
+
+def apply_table_batch(spark: SparkSession, table: str, events: list[dict[str, Any]], now: datetime) -> None:
+    target = f"{CATALOG}.{SILVER_NS}.{table}"
+    pk = PK_COL[table]
+
+    latest = select_latest_records(table, events)
     deletes = [r for r in latest.values() if r.get("__op__") == "d"]
     upserts = [r for r in latest.values() if r.get("__op__") != "d"]
 
@@ -558,7 +571,12 @@ def write_quarantine(spark: SparkSession, rows: list[dict[str, Any]]) -> None:
     if not rows:
         return
     df = spark.createDataFrame(rows, schema=QUARANTINE_SCHEMA)
-    df.writeTo(QUARANTINE_TABLE).append()
+    # Idempotent by Kafka coordinates so replaying Bronze does not duplicate
+    # quarantined events in the Silver quarantine table.
+    existing = spark.table(QUARANTINE_TABLE).select("topic", "partition_id", "event_offset")
+    new_rows = df.join(existing, ["topic", "partition_id", "event_offset"], "left_anti")
+    if new_rows.limit(1).count() > 0:
+        new_rows.writeTo(QUARANTINE_TABLE).append()
 
 
 def process_events(
@@ -628,7 +646,12 @@ def process_events(
         if table_name not in SILVER_SCHEMAS:
             quarantine_row(f"unknown_table:{table_name}")
             continue
-        record, error = validate_event(table_name, op, evt.get("before"), evt.get("after"), raw_ts, raw_lsn)
+        # Initial-snapshot records may carry lsn=null in Debezium; treat the
+        # snapshot read as lsn 0 (its ts_ms still orders it against live rows).
+        eff_lsn = raw_lsn
+        if raw_lsn is None and source.get("snapshot") in ("true", True):
+            eff_lsn = 0
+        record, error = validate_event(table_name, op, evt.get("before"), evt.get("after"), raw_ts, eff_lsn)
         if error is not None or record is None:
             if table_name in PK_COL and isinstance(payload, dict):
                 pk_candidate = payload.get(PK_COL[table_name])

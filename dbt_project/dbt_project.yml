@@ -16,6 +16,10 @@ models:
       +materialized: view
     marts:
       +materialized: table
+      # Athena (dbt-athena) creates Iceberg managed tables here; Spark already
+      # writes Iceberg tables through its Iceberg session catalog. Iceberg is
+      # required on Athena because Gold selects timestamptz columns from Silver.
+      +table_type: iceberg
 
 snapshots:
   atlas_billing_cdc:

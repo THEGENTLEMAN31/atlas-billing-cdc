@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
             if all(last.get(k) == int(expected.get(k, 0)) for k in last):
                 converged = True
                 break
-            time.sleep(1.0)
+            time.sleep(2.0)
         elapsed = round(time.time() - started, 2)
         payload = {
             "generated_at": datetime.now(timezone.utc).isoformat(),

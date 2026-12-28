@@ -232,6 +232,7 @@ services:
       <<: *spark-env
       DBT_TARGET: local
       DBT_PROFILES_DIR: /opt/dbt
+      PYSPARK_SUBMIT_ARGS: "--driver-memory 3g --conf spark.sql.codegen.factoryMode=NO_CODEGEN --conf spark.sql.codegen.wholeStage=false pyspark-shell"
       DBT_SILVER_DATABASE: local
       DBT_SILVER_SCHEMA: silver
       PYTHONPATH: /opt/app/src:/opt/spark/python
@@ -240,6 +241,7 @@ services:
     volumes:
       - ./dbt_project:/opt/dbt
       - ./src:/opt/app/src:ro
+      - ./tests:/opt/app/tests:ro
       - ./docs/evidence:/opt/evidence
       - ./scripts:/opt/scripts:ro
     depends_on:

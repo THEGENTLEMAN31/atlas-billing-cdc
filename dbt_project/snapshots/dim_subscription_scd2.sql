@@ -5,6 +5,8 @@
         unique_key='subscription_id',
         strategy='timestamp',
         updated_at='updated_at',
+        file_format='iceberg',
+        table_type='iceberg',
         invalidate_hard_deletes=false
     )
 }}
