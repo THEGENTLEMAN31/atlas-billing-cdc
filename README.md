@@ -13,7 +13,7 @@ avec une stack locale 100 % Docker Compose, une cible AWS serverless Terraform e
 [![AWS](https://img.shields.io/badge/AWS-valid%C3%A9%20de%20bout%20en%20bout-FF9900)](#cible-aws-serverless)
 [![Cleanup](https://img.shields.io/badge/AWS%20cleanup-0%20ressource-2EA043)](#nettoyage-aws)
 
-[Architecture](#architecture) · [Démarrage rapide](#démarrage-rapide-local) · [Chaos](#qualité-tests-et-chaos) · [AWS](#cible-aws-serverless) · [Documentation](#documentation-et-preuves)
+[Architecture](#architecture) · [Démo](#démo) · [Démarrage rapide](#démarrage-rapide-local) · [Chaos](#qualité-tests-et-chaos) · [AWS](#cible-aws-serverless) · [Documentation](#documentation-et-preuves)
 
 </div>
 
@@ -40,6 +40,12 @@ doublons, les rejets ou les demandes d'effacement RGPD.
   <br>
   <em>Schéma de référence : parcours PostgreSQL → Debezium → Kafka → Spark → Iceberg, modes de défaillance et couches médallion. Chacun de ces modes de défaillance est couvert par un scénario chaos du dépôt.</em>
 </p>
+
+## Démo
+
+https://github.com/user-attachments/assets/22dda269-93f3-497a-a9af-f92f5aecd379
+
+*Vue d'ensemble animée du flux CDC : PostgreSQL → Debezium → Kafka → Spark → Bronze / Silver → quarantaine → dbt / Gold. Illustration générée ; les schémas de référence exacts sont dans la section [Architecture](#architecture).*
 
 ## Résultats vérifiés
 
